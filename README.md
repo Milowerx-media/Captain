@@ -1,6 +1,6 @@
 # Captain Cockatoo: Ellay
 
-A top-down 3D brawler in the browser. Captain Cockatoo fights through the City of Ellay and its sewers to find the two missing parts of his hover bike.
+A top-down 3D brawler in the browser. Explore the City of Ellay, its sewers and its buildings, meet the Feathered Freedom Fighters, take on side quests, and find the two missing parts of Captain Cockatoo's hover bike.
 
 **Play:** https://milowerx-media.github.io/captain/
 
@@ -15,6 +15,8 @@ A top-down 3D brawler in the browser. Captain Cockatoo fights through the City o
 | Punch combo | X | X | X |
 | Roll | Z | B | B |
 | Slam | C | Y | Y |
+| Talk / enter / use | Space | A | A |
+| Pause | Esc or P | Start | Pause button |
 
 Press H to hide or show the key list on screen.
 
