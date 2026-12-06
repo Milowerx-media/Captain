@@ -39,7 +39,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#9b9282;font-family:"P
 .btn{font:inherit;font-size:10px;color:#fff;background:#2c3a44;border:3px solid #fff;padding:10px 12px;border-radius:0;box-shadow:3px 3px 0 #0e0c08;cursor:pointer;min-height:44px}
 .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #0e0c08}
 .btn:focus-visible{outline:3px solid #7fd8ff}
-#help{bottom:14px;left:50%;transform:translateX(-50%);font-size:8px;white-space:nowrap;text-align:center;line-height:2}
+#keys{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));background:rgba(20,16,12,.78);border:3px solid #fff;box-shadow:3px 3px 0 #0e0c08;padding:8px 10px;font-size:8px;line-height:1;display:grid;grid-template-columns:auto auto;gap:7px 10px;align-items:center;text-shadow:none}
+#keys h4{grid-column:1/-1;margin:0 0 2px;font-size:8px;font-weight:400;color:#ffe066;display:flex;justify-content:space-between;gap:12px}
+#keys kbd{font:inherit;font-size:8px;background:#e8e4da;color:#14110c;border-radius:3px;padding:3px 5px;box-shadow:0 2px 0 #8a867c;white-space:nowrap;justify-self:start}
+#keys kbd.a{background:#2a9a3a;color:#fff}#keys kbd.b{background:#c8302a;color:#fff}#keys kbd.x{background:#2a6ad0;color:#fff}#keys kbd.y{background:#c9a21a;color:#fff}
+#keys.min{grid-template-columns:auto}#keys.min>:not(h4){display:none}
 #banner{position:fixed;top:26%;left:0;right:0;text-align:center;font-size:clamp(14px,3.6vw,26px);line-height:1.6;color:#ffe066;text-shadow:3px 3px 0 #14110c;opacity:0;transition:opacity .3s;pointer-events:none;padding:0 12px;white-space:pre-line}
 #hurt{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 120px 40px rgba(200,0,0,.75);opacity:0;transition:opacity .25s}
 .pop{position:fixed;font-size:11px;text-shadow:2px 2px 0 #14110c;transform:translate(-50%,-50%);transition:transform .9s ease-out,opacity .9s;pointer-events:none;white-space:nowrap}
@@ -58,7 +62,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#9b9282;font-family:"P
 .y{left:59px;top:0;background:#c9a21a}.x{left:0;top:59px;background:#2a6ad0}.b{right:0;top:59px;background:#c8302a}.a{left:59px;bottom:0;background:#2a9a3a}
 #bY::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--cd,0) * 100%);background:rgba(0,0,0,.6)}
 #bRT{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(max(16px,env(safe-area-inset-bottom)) + 188px);width:110px;height:46px;border:3px solid #fff;border-radius:14px 14px 4px 4px;background:#4a525c;font:inherit;font-size:12px;color:#fff;box-shadow:3px 3px 0 #0e0c08;display:none;flex-direction:column;align-items:center;justify-content:center;touch-action:none;padding:0}
-@media (pointer:coarse){.stick{display:block}#pad{display:block}#bRT{display:flex}#help{display:none}}
+@media (pointer:coarse){.stick{display:block}#pad{display:block}#bRT{display:flex}#keys{display:none}}
 @media (pointer:coarse) and (max-width:560px) and (orientation:portrait){.stick{width:100px;height:100px}#aim{right:max(40px,env(safe-area-inset-right));bottom:calc(max(16px,env(safe-area-inset-bottom)) + 244px)}#bRT{right:auto;left:max(18px,env(safe-area-inset-left));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 130px)}}
 @media (pointer:coarse) and (max-height:480px){.hud{font-size:8px}#hpw{width:110px;height:11px;margin:2px 0 4px}.btn{min-height:36px;padding:6px 8px;font-size:8px}
   #tl{left:max(14px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top))}#tr{right:max(14px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top))}
@@ -82,7 +86,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#9b9282;font-family:"P
 <div class="hud" id="tr"><button class="btn" id="mn" aria-label="Menu">&#9776;</button><div id="menu"><button class="btn" id="fs">Full screen</button><button class="btn" id="zm">View</button><button class="btn" id="px">Pixels</button></div></div>
 <div id="nav"><b id="arw">&#9650;</b><span id="obj"></span> <em id="dist"></em></div>
 <div id="combo"></div>
-<div class="hud" id="help">WASD move · arrows or hold mouse: aim + fire · J shoot nearest (RT) · find the 2 hover bike parts<br>Space jump (A) · K hit combo (X) · L roll (B) · I slam (Y) · an Xbox controller works too</div>
+<div id="keys"></div>
 <div id="banner"></div>
 <div id="over"><div><b id="otitle">Captain down!</b><p id="omsg"></p>Score: <span id="fsc">0</span><br><button class="btn" id="again">Retry level</button></div></div>
 <div id="fade"></div>
@@ -381,7 +385,19 @@ function makePed(bx,bz){const[c1,c2]=pick(PCOL),g=new T.Group(),b=new T.Group();
 
 /* ---------- input: touch pad, keyboard, mouse, Xbox controller ---------- */
 const keys={},pressed=new Set(),tapped=new Set();
-addEventListener('keydown',e=>{if(!keys[e.code])pressed.add(e.code);keys[e.code]=1;if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();});
+addEventListener('keydown',e=>{if(!keys[e.code])pressed.add(e.code);keys[e.code]=1;
+  if(e.code.startsWith('Arrow')||e.code==='Space'||e.ctrlKey||e.metaKey||e.code.startsWith('Control')||e.code.startsWith('Meta'))e.preventDefault();
+  if(e.code==='KeyH'){keysMin=!keysMin;drawKeys();}});
+/* Mac browsers drop keyup for keys held with Cmd, so release everything when Cmd comes up */
+addEventListener('keyup',e=>{if(e.code.startsWith('Meta'))for(const k in keys)keys[k]=0;});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=0;});
+let keysMin=false,padMode=false;
+const KB=[['&#8592; &#8593; &#8594; &#8595;','','Move'],['Space','','Jump'],['Ctrl / &#8984;','','Shoot nearest'],['Hold mouse','','Aim + shoot'],['X','','Punch combo'],['Z','','Roll'],['C','','Slam']];
+const GP=[['Left stick','','Move'],['Right stick','','Aim + shoot'],['RT','','Shoot nearest'],['A','a','Jump'],['X','x','Punch combo'],['B','b','Roll'],['Y','y','Slam']];
+function drawKeys(){const k=$('keys'),L=padMode?GP:KB;k.classList.toggle('min',keysMin);
+  k.innerHTML='<h4><span>'+(padMode?'Controller':'Keyboard')+'</span><span>H '+(keysMin?'show':'hide')+'</span></h4>'+L.map(([a,c,b])=>'<kbd class="'+c+'">'+a+'</kbd><span>'+b+'</span>').join('');}
+drawKeys();
+addEventListener('gamepadconnected',()=>{padMode=true;drawKeys();});addEventListener('gamepaddisconnected',()=>{padMode=false;drawKeys();});
 addEventListener('keyup',e=>keys[e.code]=0);
 let mlx=0,mly=0,arx=0,arz=0,mouseDown=false,touchRT=false;
 const mouse=new T.Vector2(),ray=new T.Raycaster(),gp=new T.Plane(new T.Vector3(0,1,0),0),mp=new T.Vector3();
@@ -499,9 +515,8 @@ function step(){
   if(stopT>0){stopT-=dt;R.render(S,cam);requestAnimationFrame(step);return;}
   time+=dt;
   const act=new Set(tapped);tapped.clear();
-  if(pressed.has('Space'))act.add('A');if(pressed.has('KeyL')||pressed.has('ShiftLeft'))act.add('B');if(pressed.has('KeyK'))act.add('X');if(pressed.has('KeyI'))act.add('Y');pressed.clear();
-  let lx=mlx+(keys.KeyD?1:0)-(keys.KeyA?1:0),ly=mly+(keys.KeyW?1:0)-(keys.KeyS?1:0),rx=arx,rz=arz,rt=touchRT||!!keys.KeyJ;
-  const akx=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),akz=(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0);if(akx||akz){rx=akx;rz=akz;}
+  if(pressed.has('Space'))act.add('A');if(pressed.has('KeyZ')||pressed.has('ShiftLeft'))act.add('B');if(pressed.has('KeyX'))act.add('X');if(pressed.has('KeyC'))act.add('Y');pressed.clear();
+  let lx=mlx+(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),ly=mly+(keys.ArrowUp?1:0)-(keys.ArrowDown?1:0),rx=arx,rz=arz,rt=touchRT||!!(keys.ControlLeft||keys.ControlRight||keys.MetaLeft||keys.MetaRight);
   if(mouseDown){ray.setFromCamera(mouse,cam);if(ray.ray.intersectPlane(gp,mp)){const dx=mp.x-P.x,dz=mp.z-P.z,l=Math.hypot(dx,dz)||1;rx=dx/l;rz=dz/l;}}
   const pad=readPad();
   if(pad){const dz=v=>Math.abs(v||0)<.2?0:v;lx+=dz(pad.axes[0]);ly-=dz(pad.axes[1]);rx+=dz(pad.axes[2]);rz+=dz(pad.axes[3]);

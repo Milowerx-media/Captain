@@ -6,14 +6,16 @@ A top-down 3D brawler in the browser. Captain Cockatoo fights through the City o
 
 ## Controls
 
-| Action | Xbox controller | Keyboard | Touch |
+| Action | Keyboard | Xbox controller | Touch |
 |---|---|---|---|
-| Move | Left stick | WASD | Left stick |
-| Aim and fire | Right stick | Arrow keys, or hold mouse | Right stick |
-| Shoot nearest enemy | RT | J | RT |
-| Jump | A | Space | A |
-| Roll | B | L | B |
-| Hit combo | X | K | X |
-| Slam | Y | I | Y |
+| Move | Arrow keys | Left stick | Left stick |
+| Jump | Space | A | A |
+| Shoot nearest enemy | Ctrl or Cmd | RT | RT |
+| Aim and shoot | Hold mouse button | Right stick | Right stick |
+| Punch combo | X | X | X |
+| Roll | Z | B | B |
+| Slam | C | Y | Y |
+
+Press H to hide or show the key list on screen.
 
 Tip: on a phone, add the page to your home screen to play full screen without browser bars.
