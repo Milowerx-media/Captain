@@ -901,7 +901,12 @@ function audioInit(){if(AC){if(AC.state!=='running'&&!paused)AC.resume();return;
   master=AC.createGain();master.gain.value=.55;master.connect(AC.destination);
   sfxG=AC.createGain();sfxG.connect(master);musG=AC.createGain();musG.gain.value=musOn?.55:0;musG.connect(master);
   noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-  setInterval(schedule,40);loadSamples();}
+  setInterval(schedule,40);loadSamples();loadTrack();}
+let trackBuf=null,trackSrc=null,trackLP=null,curMood='night';
+function loadTrack(){fetch('music.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>b&&AC.decodeAudioData(b)).then(buf=>{if(!buf)return;trackBuf=buf;
+  trackLP=AC.createBiquadFilter();trackLP.type='lowpass';trackLP.frequency.value=20000;const tg=AC.createGain();tg.gain.value=1.1;trackLP.connect(tg);tg.connect(musG);
+  trackSrc=AC.createBufferSource();trackSrc.buffer=buf;trackSrc.loop=true;trackSrc.connect(trackLP);trackSrc.start();muffle(curMood);}).catch(()=>{});}
+function muffle(m){if(!trackLP)return;const under=m==='sewer'||m==='inside'||m==='spooky';trackLP.frequency.setTargetAtTime(under?700:20000,AC.currentTime,.4);}
 function tone(f,dur,type='square',vol=.3,slide=0,delay=0,out){if(!AC||(!out&&!sfxOn))return;const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();
   o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+dur);
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(out||sfxG);o.start(t);o.stop(t+dur+.03);}
@@ -960,7 +965,7 @@ function setMusic(m){const n=SONGS[m]||SONGS.day;if(n!==song){song=n;songStep=0;
 function pad(ch,t,dur){for(const n of ch){const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=mtof(n);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.028,t+.4);g.gain.setValueAtTime(.028,t+dur-.4);g.gain.linearRampToValueAtTime(0,t+dur);
   o.connect(g);g.connect(musG);o.start(t);o.stop(t+dur+.05);}}
-function schedule(){if(!AC||!song||AC.state!=='running'||paused)return;const sp=60/song.bpm/4;if(nextT<AC.currentTime)nextT=AC.currentTime+.05;
+function schedule(){if(!AC||!song||AC.state!=='running'||paused||trackBuf)return;const sp=60/song.bpm/4;if(nextT<AC.currentTime)nextT=AC.currentTime+.05;
   while(nextT<AC.currentTime+.2){const st=songStep,bar=Math.floor(st/16),i=st%16,sec=song.form[bar%song.form.length],ch=song.prog[bar%song.prog.length],dl=nextT-AC.currentTime,lastBar=song.form[(bar+1)%song.form.length]!==sec;
     if(i===0)pad(ch,nextT,sp*16);
     const root=ch[0]-12;
@@ -987,7 +992,7 @@ const MOODS={
   inside:{bg:0x14110c,fog:[60,120],hemi:[0xfff0d8,0x3a3028,.8],sun:[0xffe0b0,.45],lamp:1.6},
   dusk:{bg:0x7a4a40,fog:[40,100],hemi:[0xffb090,0x3a2a30,.55],sun:[0xff8a50,.75],lamp:.6}};
 function setMood(m){const o=MOODS[m];S.background.setHex(o.bg);S.fog.color.setHex(o.bg);S.fog.near=o.fog[0];S.fog.far=o.fog[1];
-  hemi.color.setHex(o.hemi[0]);hemi.groundColor.setHex(o.hemi[1]);hemi.intensity=o.hemi[2];sun.color.setHex(o.sun[0]);sun.intensity=o.sun[1];lamp.intensity=o.lamp;setMusic(m);}
+  hemi.color.setHex(o.hemi[0]);hemi.groundColor.setHex(o.hemi[1]);hemi.intensity=o.hemi[2];sun.color.setHex(o.sun[0]);sun.intensity=o.sun[1];lamp.intensity=o.lamp;setMusic(m);curMood=m;muffle(m);}
 
 /* ---------- game state ---------- */
 const bullets=[],ebullets=[],trM=M(0xfff060,0xffc020),trG=box(.16,.16,1.1),ebM=M(0xff4030,0xc01800),ebG=sph(.26,6);
@@ -1071,14 +1076,14 @@ function useBike(){
   if(parts.size<2){say('Captain Cockatoo','#8fe04a',['My poor hover bike. Still missing '+(parts.has('thr')?'the power cell':parts.has('cell')?'the thruster':'the thruster and the power cell')+'.'],null);return;}
   bikeThr.visible=bikeCell.visible=true;bikeGlow.emissive.setHex(0x40c0ff);finale=1;setMood('bloodmoon');banner("Parts installed!\nRatini's gang has you surrounded!",2600);
   for(let i=0;i<12;i++){const k=['thug','thug','gunner','enforcer'][i%4],p=makeRat(k),[x,z]=streetPoint(16,36);p.g.position.set(x,0,z);rats.push(p);}refreshQuests();}
-function win(){winT=0;for(const p of rats)if(p.dead<0)p.dead=0;banner('Hover bike repaired!',3000);}
+function win(){winT=0;bark('win');for(const p of rats)if(p.dead<0)p.dead=0;banner('Hover bike repaired!',3000);}
 function respawn(){$over.style.display='none';if(winT>=0){location.reload();return;}
   if(finale===1){finale=0;}setHp(100);addRad(-100);alive=true;hero.rotation.z=0;if(rig){rig.cur=null;rigPlay('idle',0);}if(ammo<20)setAmmo(20);place(city,BIKE2[0]-5,BIKE2[1]+6);}
 $('again').onclick=respawn;
 function spawnEnemy(){const kinds=world===sewer?[['ant',.32],['rad',.2],['thug',.25],['gunner',.13],['enforcer',.1]]:[['thug',.5],['gunner',.25],['rad',.15],['enforcer',.1]];
   let r=Math.random(),kind=kinds[0][0];for(const[k,w]of kinds){if(r<w){kind=k;break;}r-=w;}
   const p=kind==='ant'?makeAnt():makeRat(kind),[x,z]=streetPoint(30,60);p.g.position.set(x,0,z);p.sp*=1.35;rats.push(p);}
-function hurt(d){if((inv>0||roll>0)&&hp>0||!alive||winT>=0)return;if(rig)rig.hurtT=.35;play('hurt');setHp(hp-d);inv=.6;shake=Math.max(shake,.35);$hurt.style.opacity=1;setTimeout(()=>$hurt.style.opacity=0,120);
+function hurt(d){if((inv>0||roll>0)&&hp>0||!alive||winT>=0)return;if(rig)rig.hurtT=.35;play('hurt');setHp(hp-d);hp<25?bark('lowhp',.5):bark('hurt',.3);inv=.6;shake=Math.max(shake,.35);$hurt.style.opacity=1;setTimeout(()=>$hurt.style.opacity=0,120);
   if(hp<=0){alive=false;atk=null;slam=null;$('otitle').textContent='Captain down!';$('omsg').textContent='You keep your parts and progress.';$('again').textContent='Get back up';
     $('fsc').textContent=score;setTimeout(()=>$over.style.display='grid',900);}}
 /* loot: water (Ellay's money), canned food, medkits, blaster cartridges */
@@ -1094,7 +1099,7 @@ function damageRat(p,d,dx,dz,kb,knock,src){if(p.dead>=0)return;p.hp-=d;p.fl=.12;
   if(knock&&p.down<0){p.down=0;if(src==='kick'&&Q.betto===1){Q.bettoKO++;if(Q.bettoKO>=5)Q.betto=2;refreshQuests();}}
   combo++;comboT=1.6;stopT=knock?.07:.045;if(src==='gun')play('hit');shake=Math.max(shake,knock?.3:.12);
   const q=p.g.position;puff(q.x,2*p.s,q.z,0xffffff,2,.2);
-  if(p.hp<=0){p.dead=0;play('ratDie');if(p.rad){const pd=new T.Mesh(new T.CircleGeometry(2.2,14),new T.MeshBasicMaterial({color:0x7aff3a,transparent:true,opacity:.5,depthWrite:false}));pd.rotation.x=-PI/2;pd.position.set(q.x,.06,q.z);S.add(pd);radPools.push({x:q.x,z:q.z,r:2.2,m:pd,t:9});if(Math.random()<.5)drop('radaway',q.x,q.z);}puff(q.x,1.5*p.s,q.z,p.ant?0x6a3a20:0x9a9aa0,p.big?10:7,.45*p.s);addScore(p.big?300:p.gn?150:p.ant?60:p.rad?200:100,q.x,3.5*p.s,q.z);
+  if(p.hp<=0){p.dead=0;play('ratDie');bark('ratdie',.2);if(p.rad){const pd=new T.Mesh(new T.CircleGeometry(2.2,14),new T.MeshBasicMaterial({color:0x7aff3a,transparent:true,opacity:.5,depthWrite:false}));pd.rotation.x=-PI/2;pd.position.set(q.x,.06,q.z);S.add(pd);radPools.push({x:q.x,z:q.z,r:2.2,m:pd,t:9});if(Math.random()<.5)drop('radaway',q.x,q.z);}puff(q.x,1.5*p.s,q.z,p.ant?0x6a3a20:0x9a9aa0,p.big?10:7,.45*p.s);addScore(p.big?300:p.gn?150:p.ant?60:p.rad?200:100,q.x,3.5*p.s,q.z);
     if(Q.petra===1&&!p.ant){Q.petraKills++;if(Q.petraKills>=8)Q.petra=2;}refreshQuests();
     if(Math.random()<.6)drop('water',q.x,q.z);if(Math.random()<.25)drop('water',q.x,q.z);
     if(Math.random()<.22)drop('food',q.x,q.z);if(Math.random()<(p.big?.3:.05))drop('medkit',q.x,q.z);if(Math.random()<(p.gn?.75:.25))drop('ammo',q.x,q.z);}}
@@ -1106,7 +1111,7 @@ function explode(x,z,R,dmg){play('boom');shake=Math.max(shake,.9);stopT=.06;
   for(const p of peds)if(p.wp&&Math.hypot(p.wp.x-x,p.wp.z-z)<R)hitPed(p);
   const P=hero.position,hd=Math.hypot(P.x-x,P.z-z);if(hd<R*.8){hurt(Math.round(25*(1-hd/R))+5);}
   for(const c of cars)if(!c.dead&&Math.hypot(c.rc.x-x,c.rc.z-z)<R*.7)c.hp=Math.min(c.hp,.5);
-  if(kills>=2){addScore(kills*150,x,6,z,kills+'x MULTI-KILL!');}}
+  if(kills>=2){addScore(kills*150,x,6,z,kills+'x MULTI-KILL!');bark('boom',.7);}}
 function hitCar(c,d){if(c.dead)return;c.hp-=d;puff(c.rc.x,1.5,c.rc.z,0xffd080,2,.25);
   if(c.hp<=0){c.dead=true;c.burn=8;c.m.material=new T.MeshPhongMaterial({color:0x1e1a18,flatShading:true});c.m.rotation.z=(Math.random()-.5)*.3;c.m.position.y=-.2;explode(c.rc.x,c.rc.z,c.bus?14:11,6);}}
 function hitPed(p){if(p.dizzy>0)return;play('ped');p.dizzy=1.4;p.panic=6;const q=p.wp||p.g.position;puff(q.x,2.4,q.z,0xffffff,3,.25);addScore(-250,q.x,3.2,q.z);}
@@ -1164,11 +1169,78 @@ function updateFollower(dt){if(!follower)return;const g=follower.g,P=hero.positi
 function showBub(t){const b=$('bub');b.textContent=t;b.style.display='block';bubT=4.5;if(!dlg)speak(t,'Socrates');}
 
 /* ---------- voices: the browser's built-in speech, a different voice per character (stand-in until recorded lines arrive) ---------- */
-let voxOn=true;const VOX={'Captain Cockatoo':[.75,.95],Petra:[1.45,1.05],Socrates:[.55,.82],Betto:[1.1,1.15],Doris:[1.6,1]};
-function speak(t,who){try{if(!voxOn||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t),v=VOX[who]||[1,1];u.pitch=v[0];u.rate=v[1];u.volume=.9;
-  const vs=speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang));if(vs.length){const male=/Captain|Socrates|Betto/.test(who);const pref=vs.find(x=>male?/male|daniel|alex|fred|david|guy/i.test(x.name):/female|samantha|victoria|karen|zira|jenny/i.test(x.name));u.voice=pref||vs[0];}
-  speechSynthesis.speak(u);}catch(e){}}
-function hush(){try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}}
+let voxOn=true;const VOX={'Captain Cockatoo':[.9,.98],Petra:[1.15,1.03],Socrates:[.8,.9],Betto:[1.0,1.08],Doris:[1.3,1],'Newsie Pip':[1.35,1.15],'Officer Barkley':[.85,1],'Mr. Whiskers':[1.05,.92],'Old Nibbles':[1.2,.9],'Ruby the Robin':[1.25,1.05]};
+/* voice lines: [file, speaker, exact text or regex]. Drop vo/<file>.mp3 into the game folder and it plays instead of the computer voice. */
+const VO=[
+ ['petra_01','Petra',"Captain! Ratini's goons keep raiding my supply runs."],
+ ['petra_02','Petra',"Knock out 8 of them and I'll tune your blaster for rapid fire. Here, some ammo to get you started."],
+ ['petra_03','Petra',/^Still counting/],
+ ['petra_04','Petra','Ha! The streets are quieter already.'],
+ ['petra_05','Petra','Hand me that blaster... there. Rapid fire, and a full load of ammo.'],
+ ['petra_06','Petra',/^What do you need/],
+ ['socrates_01','Socrates','Hrmph. Captain Cockatoo. Back in my day we fixed our own bikes.'],
+ ['socrates_02','Socrates',/^Ratini's boys swiped/],
+ ['socrates_03','Socrates','This robotic eye of mine can lock onto tech signals. Want an old soldier along for the ride?'],
+ ['socrates_04','Socrates',/^Your thruster is/],
+ ['socrates_05','Socrates',/^The power cell is/],
+ ['socrates_06','Socrates','Manholes show up blue on that map of yours. And that scanner of yours beeps faster when you get warm.'],
+ ['socrates_07','Socrates','Now let an old soldier drink his birdseed tea.'],
+ ['socrates_08','Socrates',/^Thruster: .*Do I look like a map/],
+ ['socrates_09','Socrates','...Fine. Check the map in the corner, Captain.'],
+ ['socrates_10','Socrates','Both parts! Back to your bike, Captain. My leg is killing me.'],
+ ['socrates_11','Socrates','The thruster is in here somewhere. Through the goons.'],
+ ['socrates_12','Socrates','No signal in here. Let us get back outside.'],
+ ['socrates_13','Socrates','Hmm. Nothing on this level.'],
+ ['socrates_14','Socrates',/^Power cell signal is underground/],
+ ['socrates_15','Socrates','Right here! It is close, look around!'],
+ [['socrates_16','socrates_17','socrates_18'],'Socrates',/^(Thruster signal|Thruster|Power cell): /],
+ ['betto_01','Betto','Your punches are sloppy, Captain.'],
+ ['betto_02','Betto','Knock down 5 goons with your spinning kick. Hit, hit, KICK. Then come back.'],
+ ['betto_03','Betto',/of 5\. Keep spinning/],
+ ['betto_04','Betto','Now you understand.'],
+ ['betto_05','Betto','From now on, every punch and kick hits harder.'],
+ ['betto_06','Betto','Breathe. Spin. Win.'],
+ ['betto_07','Betto','A fighter needs to eat. I have training rations.'],
+ ['doris_01','Doris','Shh, Gus is sleeping.'],
+ ['doris_02','Doris',/^Looking for machine parts/],
+ ['doris_03','Doris','The Rusty Perch is just a block south-west of your bike.'],
+ ['doris_04','Doris',/^That's my beetle/],
+ ['doris_05','Doris',/^The Old Warehouse is crawling/],
+ ['captain_01','Captain Cockatoo',/^My poor hover bike/],
+ ['pip_01','Newsie Pip',/^Extra! Extra!/],
+ ['pip_02','Newsie Pip',/^Word is the thruster/],
+ ['barkley_01','Officer Barkley',/^The Dog Police are spread thin/],
+ ['barkley_02','Officer Barkley',/^Shoot a parked car/],
+ ['whiskers_01','Mr. Whiskers',/^Caliban Le Chat pays/],
+ ['whiskers_02','Mr. Whiskers',/^Le Chat Tower is east/],
+ ['nibbles_01','Old Nibbles',/^I used to work the sewers/],
+ ['nibbles_02','Old Nibbles',/^If your fur starts tingling/],
+ ['ruby_01','Ruby the Robin',/^Socrates\? He drinks/],
+ ['ruby_02','Ruby the Robin',/^The swarms come out/]];
+const voMissing=new Set();let voAud=null;
+function voFor(t,who){for(const[f,w,m]of VO)if(w===who&&(m instanceof RegExp?m.test(t):m===t))return Array.isArray(f)?f[Math.floor(Math.random()*f.length)]:f;return null;}
+function playVO(file,fallback){if(voMissing.has(file)){fallback&&fallback();return;}try{voAud&&voAud.pause();}catch(e){}
+  const a=new Audio('vo/'+file+'.mp3');voAud=a;a.volume=.95;a.onerror=()=>{voMissing.add(file);if(voAud===a&&fallback)fallback();};a.play().catch(()=>{});}
+/* short barks: only play if a recorded file exists */
+const BARK={swarm:['captain_swarm_1','captain_swarm_2'],boom:['captain_boom_1','captain_boom_2'],hurt:['captain_hurt_1','captain_hurt_2','captain_hurt_3'],part:['captain_part_1'],lowhp:['captain_lowhp_1'],rad:['captain_rad_1'],ratspot:['rat_taunt_1','rat_taunt_2','rat_taunt_3'],ratdie:['rat_die_1','rat_die_2','rat_die_3'],socfight:['socrates_fight_1','socrates_fight_2'],win:['captain_win_1']};
+let barkT=0;function bark(k,ch=1){if(!voxOn||Math.random()>ch||time<barkT)return;const l=BARK[k],f=l[Math.floor(Math.random()*l.length)];if(voMissing.has(f))return;barkT=time+2.5;
+  const a=new Audio('vo/'+f+'.mp3');a.volume=.9;a.onerror=()=>voMissing.add(f);a.play().catch(()=>{});}
+let voicePick=null;
+function pickVoices(){const vs=speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang));if(!vs.length)return null;
+  const score=v=>(/natural|neural|online/i.test(v.name)?50:0)+(/premium/i.test(v.name)?40:0)+(/enhanced/i.test(v.name)?30:0)+(/google/i.test(v.name)?20:0)+(v.localService?0:5)+(/en-US|en-GB/.test(v.lang)?3:0)-(/compact|eloquence|novelty|whisper|zarvox|trinoids|bells|bubbles|albert|bad news|good news|jester|organ|cellos|superstar|boing|wobble/i.test(v.name)?100:0);
+  const sorted=vs.slice().sort((a,b)=>score(b)-score(a));
+  const male=sorted.filter(v=>/\bmale|guy|davis|andrew|brian|christopher|eric|roger|steffan|ryan|thomas|daniel|arthur|aaron|alex|fred|david|mark|george|oliver|reed|rocko|grandpa|evan|nathan|tom\b/i.test(v.name)&&!/female/i.test(v.name));
+  const fem=sorted.filter(v=>/female|aria|jenny|michelle|ana|emma|ava|libby|sonia|natasha|samantha|victoria|karen|zira|susan|serena|kate|moira|tessa|allison|zoe|nicky|flo|sandy|shelley|grandma|joanna|salli/i.test(v.name));
+  const pick=(l,i)=>l.length?l[i%l.length]:sorted[0];
+  const gb=sorted.filter(v=>/en-GB/i.test(v.lang)&&male.includes(v));
+  return{'Captain Cockatoo':pick(male,0),Socrates:gb[0]||pick(male,1),Betto:pick(male,2),'Officer Barkley':pick(male,3),'Mr. Whiskers':gb[1]||pick(male,4),'Old Nibbles':pick(male,5),
+    Petra:pick(fem,0),Doris:pick(fem,1),'Ruby the Robin':pick(fem,2),'Newsie Pip':pick(male,6)};}
+try{speechSynthesis.onvoiceschanged=()=>{voicePick=pickVoices();};}catch(e){}
+function speak(t,who){if(!voxOn)return;const f=voFor(t,who);if(f){hush();playVO(f,()=>tts(t,who));return;}tts(t,who);}
+function tts(t,who){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t),v=VOX[who]||[1,1];
+  if(!voicePick)voicePick=pickVoices();const vc=voicePick&&(voicePick[who]||voicePick['Captain Cockatoo']);if(vc)u.voice=vc;
+  const good=vc&&/natural|neural|online|premium|enhanced/i.test(vc.name);u.pitch=good?1+(v[0]-1)*.5:v[0];u.rate=v[1];u.volume=.9;speechSynthesis.speak(u);}catch(e){}}
+function hush(){try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}try{voAud&&voAud.pause();}catch(e){}}
 
 /* ---------- cape cloth: hangs, sways, and streams out behind when moving ---------- */
 function capeUpdate(n,dt){const c=n.b.userData.cape;if(!c)return;const g=n.g,p=g.position;
@@ -1218,6 +1290,8 @@ function drawMap(){const P=hero.position,W2=mm.width,room=world.room,range=room?
     
     mg.strokeStyle='rgba(255,224,102,'+(.5+.3*Math.sin(time*3))+')';mg.lineWidth=2;mg.setLineDash([4,3]);for(const[x,z]of zs){mg.beginPath();mg.arc(X(x),Z(z),55*k,0,PI*2);mg.stroke();label('Search here',X(x),Z(z)-55*k+10,'#ffe066');}mg.setLineDash([]);}
   mg.restore();
+  mg.font='bold 11px monospace';mg.textAlign='center';mg.textBaseline='middle';mg.lineWidth=3;mg.strokeStyle='#0c0a08';
+  for(const[t,x,y]of[['N',W2/2,9],['S',W2/2,W2-9],['E',W2-9,W2/2],['W',9,W2/2]]){mg.strokeText(t,x,y);mg.fillStyle=t==='N'?'#ff5a4a':'#f4ecd8';mg.fillText(t,x,y);}
   mg.save();mg.translate(W2/2,W2/2);mg.rotate(-face+PI);mg.fillStyle='#fff';mg.beginPath();mg.moveTo(0,-6);mg.lineTo(4.5,5);mg.lineTo(-4.5,5);mg.closePath();mg.fill();mg.restore();}
 
 /* ---------- loop ---------- */
@@ -1298,10 +1372,10 @@ function step(){
 
   /* parts lying around the world */
   for(const it of world.items)if(!parts.has(it.id)){it.g.rotation.y+=dt*2;it.g.position.y=1.4+Math.sin(time*3)*.2;
-    if(alive&&Math.hypot(it.x-P.x,it.z-P.z)<2.2){parts.add(it.id);it.g.visible=false;play('part');addScore(500,P.x,5,P.z,it.id==='thr'?'Thruster!':'Power cell!');puff(P.x,2,P.z,0x7fd8ff,10,.4);
+    if(alive&&Math.hypot(it.x-P.x,it.z-P.z)<2.2){parts.add(it.id);it.g.visible=false;play('part');bark('part');addScore(500,P.x,5,P.z,it.id==='thr'?'Thruster!':'Power cell!');puff(P.x,2,P.z,0x7fd8ff,10,.4);
       banner((it.id==='thr'?'Got the thruster!':'Got the power cell!')+'\nParts '+parts.size+'/2'+(parts.size===2?'. Back to the bike!':''),2600);refreshQuests();}}
   if(!world.room&&finale!==1&&alive&&!busy){swarmT-=dt;if(swarmT<=0){swarmT=55+Math.random()*50;const a=Math.random()*PI*2,n=4+Math.floor(Math.random()*4);
-      banner('SWARM! '+n+' goons from the '+dirWord(Math.sin(a),Math.cos(a))+'!',1800);play('swarm');
+      banner('SWARM! '+n+' goons from the '+dirWord(Math.sin(a),Math.cos(a))+'!',1800);play('swarm');Math.random()<.5?bark('swarm'):bark('ratspot');
       for(let i=0;i<n;i++){const k=pick(world===sewer?['thug','ant','ant','rad','gunner']:['thug','thug','gunner','rad','enforcer']),p=k==='ant'?makeAnt():makeRat(k),rr=34+Math.random()*8,aa=a+(Math.random()-.5)*.5;
         p.g.position.set(P.x+Math.sin(aa)*rr,0,P.z+Math.cos(aa)*rr);pushOut(p.g.position,.8);p.sp*=1.4;rats.push(p);}}}
   if(world===city&&thrLoc==='street'&&!thrGuarded&&!parts.has('thr')&&Math.hypot(thrPos[0]-P.x,thrPos[1]-P.z)<70){thrGuarded=true;banner("Ratini's goons are guarding the thruster!");
