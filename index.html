@@ -40,7 +40,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#9b9282;font-family:"P
 #dlg{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,70vw);display:none;background:rgba(20,16,12,.94);border:3px solid #fff;box-shadow:4px 4px 0 #0e0c08;padding:12px 14px;z-index:5;cursor:pointer}
 #dlg b{font-size:11px;font-weight:400}#dlg p{margin:8px 0;font-size:10px;line-height:1.9}#dlg small{display:block;text-align:right;font-size:8px;opacity:.8}
 #title{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,rgba(60,50,30,.75),rgba(10,8,6,.94));z-index:8;text-align:center;line-height:1.8;padding:20px}
-#title b{display:block;font-size:clamp(20px,5vw,40px);color:#ffe066;text-shadow:4px 4px 0 #6a2a10;font-weight:400}#title em{display:block;font-style:normal;font-size:clamp(9px,1.6vw,13px);color:#7fd8ff;margin:6px 0 18px}
+#title b{display:block;font-size:clamp(22px,6vw,48px);line-height:1.15;font-weight:400;background:linear-gradient(#ffe84a 20%,#ff7a1a 60%,#e8201a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(3px 3px 0 #2a0a0a) drop-shadow(-1px -1px 0 #2a0a0a)}#title em{display:inline-block;font-style:normal;font-size:clamp(9px,1.6vw,13px);color:#ffe84a;background:#1a3aa0;border:3px solid #fff;padding:8px 12px;margin:10px 0 18px;transform:skewX(-8deg)}
 #title p{margin:0 0 18px;font-size:12px}#title small{display:block;margin-top:14px;font-size:8px;opacity:.75}#title .btn{font-size:14px;padding:12px 26px}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .5s;z-index:4}
 #rot{position:fixed;inset:0;display:none;place-items:center;background:rgba(10,8,6,.88);z-index:6;text-align:center;font-size:12px;line-height:2;padding:24px}
@@ -166,12 +166,12 @@ const eyeL=mesh(box(.12,.05,.04),0x1a1a1a,-.17,.1,.41),eyeR=eyeL.clone();eyeR.po
 const browL=mesh(box(.24,.07,.06),0x3a2a1a,-.17,.2,.4),browR=browL.clone();
 browR.position.x=.17;browL.rotation.z=-.45;browR.rotation.z=.45;
 const crest=new T.Group();crest.position.set(0,.5,0);
-[[-.12,.3,0xb8c4dc],[0,0,0x7d8db0],[.12,-.3,0xdfe6f2]].forEach(([x,r,c])=>{const f=mesh(sph(.22,6),c,x,.35,-.05);f.scale.set(.35,1.8,.9);f.rotation.z=r;crest.add(f);});
+[[-.12,.3,0xe0c8f8],[0,0,0xb890e0],[.12,-.3,0xd0b0f0]].forEach(([x,r,c])=>{const f=mesh(sph(.22,6),c,x,.35,-.05);f.scale.set(.35,1.8,.9);f.rotation.z=r;crest.add(f);});
 head.add(skull,beak,eyeL,eyeR,browL,browR,crest);
-const tail=mesh(sph(.25,6),0xb8c4dc,0,1.6,-.6);tail.scale.set(.4,1.4,.6);tail.rotation.x=-.6;
+const tail=mesh(sph(.25,6),0xc8a8e8,0,1.6,-.6);tail.scale.set(.4,1.4,.6);tail.rotation.x=-.6;
 bod.add(head,tail);
 function arm(s){const sh=new T.Group();sh.rotation.order='YXZ';sh.position.set(1.2*s,3.05,0);
-  const pad=mesh(sph(.62,8),GD,.1*s,.15,0);pad.scale.set(1.1,.6,1);
+  const pad=mesh(sph(.62,8),0xe0b030,.1*s,.15,0);pad.scale.set(1.1,.6,1);
   const up=mesh(sph(.42,8),W0,0,-.45,0);up.scale.set(1,1.3,1);
   const el=new T.Group();el.position.set(0,-.85,0);
   const fist=mesh(sph(.58,8),GL,0,-1,.05);fist.scale.set(1,.9,1);
@@ -415,15 +415,19 @@ function makeNPC(o){const g=new T.Group(),b=new T.Group();g.add(b);const s=o.sca
 function npcAt(w,o,x,z,face=0){const n=makeNPC(o);n.g.position.set(x,0,z);n.g.rotation.y=face;w.g.add(n.g);
   const npc={...n,name:o.name,col:o.col||'#ffe066',talk:o.talk,face0:face,x,z};w.npcs.push(npc);
   w.inter.push({x,z,r:3,label:'Talk to '+o.name,fn:()=>openDialog(npc)});w.obs.push({x,z,r:.8});return npc;}
-const PETRA={name:'Petra',col:'#ff7a5a',body:0xc8302a,belly:0xf0c040,wing:0x2a6ad0,beak:0xe8e0d0,
-  extra:({b,hd,bodyY})=>{const band=mesh(box(1.5,.18,.2),0x5a3a20,0,bodyY+.1,.2);band.rotation.z=.7;b.add(band);
-    for(let i=-2;i<=2;i++){const sh=mesh(box(.08,.18,.08),0xffc040,i*.18,bodyY+.1+i*.13,.32);b.add(sh);}
-    hd.add(mesh(cyl(.42,.46,.14,10),0x1a1a1a,.05,.42,0));}};
-const SOCRATES={name:'Socrates',col:'#c8b090',body:0x7a5a3a,belly:0xe8d8b8,head:0x8a6a48,wing:0x7a5a3a,wingL:0x8a8f98,beak:0x3a3a3a,beakL:.22,headR:.52,eyeR:.13,
-  eyeL:0xffd040,eyeR2:0xff3030,eyeRGlow:true,
-  extra:({hd})=>{const cap=mesh(cyl(.44,.5,.2,10),0x4a5a30,0,.48,0);const vis=mesh(box(.6,.05,.3),0x2a2a1a,0,.4,.38);hd.add(cap,vis,mesh(box(.14,.1,.05),0xd0b040,0,.5,.44));}};
-const BETTO={name:'Betto',col:'#ff9a6a',body:0x1a1a1e,belly:0x2a2a30,neck:1.4,neckCol:0xd8b0a8,head:0xd8b0a8,headR:.32,legH:1.5,legs:0xd8b0a8,wing:0xf0ece0,beak:0xe8c0a0,
-  extra:({hd})=>{const hb=mesh(cyl(.34,.34,.1,10),0xd02020,0,.12,0);hd.add(hb);const tl=mesh(box(.06,.4,.06),0xd02020,0,.1,-.38);tl.rotation.x=.6;hd.add(tl);}};
+const PETRA={name:'Petra',col:'#7aff7a',body:0x3a9a3a,belly:0x4aaa4a,head:0xf8c0c0,wing:0x3a9a3a,beak:0xf0c020,beakL:.22,legs:0x3a9a3a,
+  extra:({b,hd,bodyY})=>{b.add(mesh(cyl(.62,.62,.16,10),0x6a4a2a,0,bodyY-.35,0),mesh(box(.18,.16,.06),0xe0b030,0,bodyY-.35,.62));const tf=mesh(sph(.25,6),0xf0b0b0,.15,bodyY-.4,-.6);tf.scale.set(.5,1.4,.6);b.add(tf);
+    const hair=new T.Group();for(const[x,y,z,r]of[[0,.42,-.05,.42],[-.32,.25,-.15,.3],[.32,.25,-.15,.3],[0,.3,-.38,.36],[0,.62,.08,.28],[-.2,.55,.18,.2],[.2,.55,.18,.2]])hair.add(mesh(sph(r,8),0xf0a030,x,y,z));hd.add(hair);
+    for(const x of[-.17,.17])hd.add(mesh(box(.16,.04,.04),0x5a3a2a,x,.24,.4));}};
+const SOCRATES={name:'Socrates',col:'#ff6a5a',body:0x3a7a3a,belly:0x4a8a4a,head:0xc02a2a,headR:.56,wing:0xc02a2a,wingL:0xc8ccd4,beak:0xf0b020,beakL:.2,legs:0xe8c020,eyeR:.09,
+  extra:({b,hd,bodyY})=>{for(const a of[-1,1]){const t=mesh(new T.ConeGeometry(.14,.4,5),0xc02a2a,a*.32,.52,0);t.rotation.z=-a*.4;hd.add(t);}
+    const mono=mesh(new T.TorusGeometry(.16,.05,6,12),0xd8b040,-.18,.12,.44);hd.add(mono,mesh(cyl(.13,.13,.04,10),M(0x80d0ff,0x205070),-.18,.12,.44));hd.children[hd.children.length-1].rotation.x=PI/2;
+    const cape=mesh(box(1.6,1.9,.12),0x4ab04a,0,bodyY-.05,-.62);cape.rotation.x=-.12;b.add(cape);
+    b.add(mesh(box(.3,.34,.06),0xe8c020,.3,bodyY+.25,.62),mesh(box(.18,.22,.07),0xc02a2a,.3,bodyY+.25,.64),mesh(cyl(.66,.66,.14,10),0x6a4a2a,0,bodyY-.3,0),mesh(box(.2,.18,.06),0xe0b030,0,bodyY-.3,.66));}};
+const BETTO={name:'Betto',col:'#7ab0ff',body:0x3a9a3a,belly:0x4aaa4a,neck:1.4,neckCol:0xf0b8b8,head:0xf0d040,headR:.34,legH:1.5,legs:0x3a9a3a,wing:0x5a90d8,beak:0xf0b020,beakL:.5,
+  extra:({b,hd,bodyY})=>{for(const z of[-.15,0,.15]){const sp=mesh(new T.ConeGeometry(.08,.34,4),0x4a7ad0,0,.4,z);sp.rotation.x=-.6;hd.add(sp);}hd.add(mesh(cyl(.36,.36,.08,10),0xc82a2a,0,.2,0));
+    b.add(mesh(cyl(.62,.62,.16,10),0x6a4a2a,0,bodyY-.35,0),mesh(box(.18,.16,.06),0xe0b030,0,bodyY-.35,.62));
+    const puff=mesh(sph(.38,8),0xf4f4f0,0,bodyY+.05,-.75);b.add(puff);}};
 const GRANNY={name:'Granny Pigeon',col:'#c0c8d8',body:0x8a8f9a,belly:0xd0d2d8,beak:0x3a3a3a,beakL:.25,
   extra:({b,hd,bodyY})=>{b.add(mesh(box(.9,.9,.1),0xf4f0e8,0,bodyY-.15,.62));for(const x of[-.17,.17])hd.add(mesh(new T.TorusGeometry(.1,.02,4,10),0x3a3a3a,x,.12,.42));}};
 const DORIS={name:'Doris',col:'#7ab0ff',body:0x4a7fd0,belly:0xbcd4f0,
