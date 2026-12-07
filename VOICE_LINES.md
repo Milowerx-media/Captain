@@ -97,5 +97,5 @@ These only play if the file exists. Feel free to ad-lib.
 | rat_die_1 | A rat goes down | (squeak) |
 | rat_die_2 | A rat goes down | Aaagh! |
 | rat_die_3 | A rat goes down | Tell Ratini... |
-| socrates_fight_1 | (spare) Socrates punches | Have some copper! |
-| socrates_fight_2 | (spare) Socrates punches | Back in my day! |
+| socrates_fight_1 | Socrates punches a goon | Have some copper! |
+| socrates_fight_2 | Socrates punches a goon | Back in my day! |
