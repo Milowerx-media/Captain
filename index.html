@@ -844,7 +844,22 @@ function makeRadRat(v){v=v||{col:0x5a9a30,glow:0x7aff3a,s:1.15};const s=v.s,g=ne
   g.scale.setScalar(s);S.add(g);
   return{g,b,hd,tl,aL,aR,lL,lR,mats:[fur,skin],s,kind:'rad',quad:true,big:false,gn:false,rad:true,zap:0,lunge:-1,breath:-1,breathCD:2+Math.random()*2,lungeCD:1+Math.random(),hp:v.hp||5,sp:(v.hp?5.2:4.6)+Math.random()*.8,ph:Math.random()*6,shoot:v.shoot||null,glowC:v.glow,
     atk:-1,cd:.8,fl:0,dead:-1,down:-1,stun:0,kx:0,kz:0,wp:null,hit:false,shootT:1.5+Math.random()*2,burst:0,str:1};}
-function makeRat(kind){if(kind==='rad')return makeRadRat(world===sewer?pick(SEWER_RATS):null);const rad=kind==='rad',big=kind==='enforcer',gn=kind==='gunner',s=big?1.45:rad?1.1:1,g=new T.Group(),b=new T.Group();g.rotation.order='YXZ';
+const RK={};async function loadRatKit(){try{const K=await fetch('ratkit.json').then(r=>{if(!r.ok)throw 0;return r.json();}),buf=Uint8Array.from(atob(K.bin),c=>c.charCodeAt(0)).buffer;
+  for(const m of K.meta){const P=new Int16Array(buf,m.p,m.nv*3),pos=new Float32Array(m.nv*3);for(let i=0;i<pos.length;i++)pos[i]=P[i]/256;
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('color',new T.BufferAttribute(new Uint8Array(new Uint8Array(buf,m.c,m.nv*3)),3,true));
+    g.setIndex(new T.BufferAttribute((m.i32?new Uint32Array(buf,m.i,m.ni):new Uint16Array(buf,m.i,m.ni)).slice(),1));g.computeVertexNormals();g.computeBoundingSphere();RK[m.name]=g;}
+  return true;}catch(e){return false;}}
+/* detailed Blender goons: same pivots as the procedural ones so all animation still works */
+function makeKitRat(kind){const big=kind==='enforcer',gn=kind==='gunner',k=big?'enforcer':gn?'gunner':'thug',s=big?1.45:1,g=new T.Group(),b=new T.Group();g.rotation.order='YXZ';g.add(b);
+  const mat=new T.MeshPhongMaterial({vertexColors:true,shininess:14,specular:0x222222}),part=(n,x,y,z)=>{const m=new T.Mesh(RK['rat_'+k+'_'+n]||RK[n],mat);m.position.set(x,y,z);m.castShadow=true;return m;};
+  b.add(part('torso',0,0,0));const hd=new T.Group();hd.position.set(0,2.75,.2);hd.add(part('head',0,0,0));b.add(hd);
+  const tl=new T.Group();tl.position.set(0,1.25,-.6);const tm=part('rat_tail',0,0,0);tm.scale.setScalar(.62);tl.add(tm);g.add(tl);
+  const grp=(n,x,y)=>{const p=new T.Group();p.position.set(x,y,0);p.add(part(n,0,0,0));return p;};
+  const aL=grp('armL',-.8,2.2),aR=grp('armR',.8,2.2),lL=grp('legL',-.32,1.05),lR=grp('legR',.32,1.05);
+  b.add(aL,aR);g.add(lL,lR);b.rotation.x=.2;g.scale.setScalar(s);S.add(g);
+  return{g,b,hd,tl,aL,aR,lL,lR,mats:[mat,mat],s,kind,big,gn,rad:false,kit:true,zap:0,lunge:-1,breath:-1,breathCD:2+Math.random()*2,lungeCD:1,hp:big?8:gn?2:3,sp:(big?2.3:gn?2.7:3)+Math.random()*.6,ph:Math.random()*6,
+    atk:-1,cd:.8,fl:0,dead:-1,down:-1,stun:0,kx:0,kz:0,wp:null,hit:false,shootT:1.6+Math.random()*1.4,str:Math.random()<.5?1:-1};}
+function makeRat(kind){if(kind==='rad')return makeRadRat(world===sewer?pick(SEWER_RATS):null);if(RK.rat_thug_head)return makeKitRat(kind);const rad=kind==='rad',big=kind==='enforcer',gn=kind==='gunner',s=big?1.45:rad?1.1:1,g=new T.Group(),b=new T.Group();g.rotation.order='YXZ';
   const fur=rad?M(0x6aa83a,0x2a6a10):M(big?0x5f6168:0x7d7f86),suit=rad?M(0x3a4a2a,0x0a1a04):M(big?0x24242a:gn?0x3d4a3a:0x3a3550),pink=rad?M(0x9aff6a,0x4aa020):M(0xe0a0a8);g.add(b);
   if(rad){for(let i=0;i<6;i++){const a=Math.random()*PI*2;b.add(mesh(sph(.12+Math.random()*.12,5),M(0xb8ff5a,0x6aff20),Math.sin(a)*.72,1.4+Math.random(),Math.cos(a)*.6));}
     const glow=new T.Mesh(new T.CircleGeometry(2.4,16),new T.MeshBasicMaterial({color:0x7aff3a,transparent:true,opacity:.22,depthWrite:false}));glow.rotation.x=-PI/2;glow.position.y=.05;g.add(glow);}
@@ -1973,7 +1988,7 @@ function step(){
   radTick(dt);updateRig(dt,Math.hypot(mx,mz));drawMap();scan(dt);updateFollower(dt);if(world===city&&Math.floor(time*2)!==Math.floor((time-dt)*2))$lv.textContent=areaName();
   R.render(S,cam);requestAnimationFrame(step);}
 $('go').textContent='Loading city...';$('go').disabled=true;titleOn=true;resize();
-Promise.all([loadKit(),loadCaptain()]).then(()=>{buildSewer();buildCity();buildRooms();scaleAll();placeRelics();placeFireEscapes();setHp(100);setAmmo(40);place(city,0,8);resize();$('go').textContent='Start';$('go').disabled=false;kitReady=true;step();});
+Promise.all([loadKit(),loadCaptain(),loadRatKit()]).then(()=>{buildSewer();buildCity();buildRooms();scaleAll();placeRelics();placeFireEscapes();setHp(100);setAmmo(40);place(city,0,8);resize();$('go').textContent='Start';$('go').disabled=false;kitReady=true;step();});
 let kitReady=false;
 function startGame(){if(!titleOn||!kitReady)return;audioInit();titleOn=false;document.body.classList.remove('titling');titleGrace=.35;gprev[0]=true;$('title').style.display='none';clk.getDelta();startIntro();}
 /* ---------- opening cut scene: night patrol, Slooby's call, shot down over Ellay ---------- */
