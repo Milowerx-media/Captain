@@ -905,7 +905,7 @@ function makePed(bx,bz){const[c1,c2]=pick(PCOL),g=new T.Group(),b=new T.Group();
 const keys={},pressed=new Set(),tapped=new Set();
 addEventListener('keydown',e=>{if(!keys[e.code])pressed.add(e.code);keys[e.code]=1;
   if(e.code.startsWith('Arrow')||e.code==='Space'||e.ctrlKey||e.metaKey||e.code.startsWith('Control')||e.code.startsWith('Meta'))e.preventDefault();
-  if(e.code==='KeyH'){keysMin=!keysMin;drawKeys();}if(e.code==='Escape'||e.code==='KeyP')wantPause=true;});
+  if(e.code==='KeyH'){keysMin=!keysMin;drawKeys();}if((e.code==='Escape'||e.code==='KeyP')&&!cut)wantPause=true;});
 let wantPause=false;
 /* Mac browsers drop keyup for keys held with Cmd, so release everything when Cmd comes up */
 addEventListener('keyup',e=>{if(e.code.startsWith('Meta'))for(const k in keys)keys[k]=0;});
@@ -1502,7 +1502,7 @@ $('resume').onclick=()=>setPause(false);
 function step(){
   const dt=Math.min(clk.getDelta(),.05);const P=hero.position;
   const pad=readPad();
-  if(pad){const st=!!(pad.buttons[9]&&pad.buttons[9].pressed);if(st&&!gprev[9])wantPause=true;gprev[9]=st;}
+  if(pad){const st=!!(pad.buttons[9]&&pad.buttons[9].pressed);if(st&&!gprev[9]){if(cut){$fade.style.opacity=1;setTimeout(endIntro,350);}else wantPause=true;}gprev[9]=st;}
   if(titleOn){if(pad&&pad.buttons[0]&&pad.buttons[0].pressed)startGame();R.render(S,cam);requestAnimationFrame(step);return;}
   if(wantPause){wantPause=false;setPause(!paused);}
   if(paused){R.render(S,cam);requestAnimationFrame(step);return;}
@@ -1752,7 +1752,7 @@ function startIntro(){document.body.classList.add('cutting');$('cut').style.disp
   const thr=thrusterModel(),cel=cellModel();thr.scale.setScalar(WK);cel.scale.setScalar(WK);thr.visible=cel.visible=false;S.add(thr,cel);
   cut={t:0,i:0,cb,sbk,soc,thr,cel,start:new T.Vector3(BIKE2[0]-300,34,BIKE2[1]-6),hitAt:null,shot:null,crashed:false,done:false};
   if(rig){rig.cur=null;rigPlay('idle',0);}}
-function endIntro(){if(!cut)return;const c=cut;cut=null;for(const o of[c.cb,c.sbk,c.soc.g,c.thr,c.cel])S.remove(o);if(c.shot)S.remove(c.shot);
+function endIntro(){if(!cut)return;const c=cut;cut=null;pressed.clear();tapped.clear();for(const o of[c.cb,c.sbk,c.soc.g,c.thr,c.cel])S.remove(o);if(c.shot)S.remove(c.shot);
   bikeGlow.emissive.setHex(0x000000);document.body.classList.remove('cutting');$('cut').style.display='none';$('cap').style.opacity=0;hush();
   bike.rotation.z=.12;smokes.push([BIKE2[0]-2,BIKE2[1]]);place(city,BIKE2[0]-6,BIKE2[1]+7,PI);vy=0;$fade.style.opacity=0;
   setTimeout(()=>say('Captain Cockatoo','#8fe04a',["Ugh... Ratini's goons. They knocked the thruster and the power cell clean off my bike.","Socrates will head for The Rusty Perch. That robot eye of his can track the parts."],()=>banner('Find Socrates at The Rusty Perch.\nHe can track your missing parts.',3600)),400);}
