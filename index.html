@@ -142,7 +142,7 @@ body.cutting #tl,body.cutting #tr,body.cutting #mm,body.cutting #quests,body.cut
 <script>
 {const T=THREE,PI=Math.PI,$=id=>document.getElementById(id);
 const S=new T.Scene();S.background=new T.Color(0x9b9282);S.fog=new T.Fog(0x9b9282,45,110);
-const cv=$('c'),R=new T.WebGLRenderer({canvas:cv,antialias:true});R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+const cv=$('c'),R=new T.WebGLRenderer({canvas:cv,antialias:true});R.shadowMap.enabled=true;R.shadowMap.type=T.VSMShadowMap;
 const cam=new T.PerspectiveCamera(55,1,.1,220);
 const PX=[[4,'chunky'],[3,'medium'],[2,'fine'],[1.5,'sharp'],[1,'off']];let pxi=4;
 function resize(){const p=PX[pxi][0],w=innerWidth,h=innerHeight;
@@ -171,7 +171,7 @@ const sun=new T.DirectionalLight(0xffd8a8,.85);sun.castShadow=true;
 Object.assign(sun.shadow.camera,{left:-36,right:36,top:36,bottom:-36,far:110});sun.shadow.mapSize.set(1024,1024);S.add(sun,sun.target);
 const lamp=new T.PointLight(0xffe0a0,0,44,1.4);S.add(lamp);
 /* flashlights: the Captain's tbeam (soft shadows) and Socrates' eye lamp */
-const torch=new T.SpotLight(0xfff0d8,0,46,.52,.8,1.3);torch.castShadow=true;torch.shadow.mapSize.set(1024,1024);torch.shadow.bias=-.0006;torch.shadow.camera.near=.5;torch.shadow.camera.far=50;S.add(torch,torch.target);
+const torch=new T.SpotLight(0xfff6e8,0,62,.7,1,.8);torch.castShadow=true;torch.shadow.mapSize.set(1024,1024);torch.shadow.bias=-.0008;torch.shadow.radius=9;torch.shadow.camera.near=.5;torch.shadow.camera.far=50;S.add(torch,torch.target);
 const socLamp=new T.SpotLight(0xffe6c8,0,34,.42,.85,1.4);S.add(socLamp,socLamp.target);
 const beamM=new T.MeshBasicMaterial({color:0xfff0c8,transparent:true,opacity:.05,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});
 const tbeam=new T.Mesh(new T.ConeGeometry(4.5,22,24,1,true).translate(0,-11,0).rotateX(-PI/2),beamM);tbeam.visible=false;S.add(tbeam);
@@ -475,7 +475,7 @@ function buildCity(){city=newWorld();useWorld(city);
   for(const a of SL)for(const b of SL)if(Math.hypot(a,b)<RAD)for(let i=-4;i<=4;i+=1.6){
     g.fillRect(X(a+i)-2,X(b-7),4,2*k);g.fillRect(X(a+i)-2,X(b+5),4,2*k);g.fillRect(X(a-7),X(b+i)-2,2*k,4);g.fillRect(X(a+5),X(b+i)-2,2*k,4);}
   const tex=new T.CanvasTexture(gc);tex.magFilter=T.NearestFilter;
-  const gr=new T.Mesh(new T.PlaneGeometry(GS,GS),new T.MeshLambertMaterial({map:tex}));gr.rotation.x=-PI/2;gr.receiveShadow=true;W.add(gr);
+  const gr=new T.Mesh(new T.PlaneGeometry(GS,GS),new T.MeshPhongMaterial({map:tex,shininess:4,specular:0x111111}));gr.rotation.x=-PI/2;gr.receiveShadow=true;W.add(gr);
 }
 const winTex=[0,1,2].map(v=>{const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');
   g.fillStyle='#d6d2c8';g.fillRect(0,0,32,32);
@@ -583,7 +583,7 @@ function buildSewer(){sewer=newWorld();useWorld(sewer);
   for(const c of SL){g.fillStyle='#24443a';g.fillRect(X(c-1.6),0,3.2*k,2048);g.fillRect(0,X(c-1.6),2048,3.2*k);}
   g.fillStyle='#3a6a58';for(let i=0;i<2600;i++){const c=pick(SL),t=Math.random()*2048;if(Math.random()<.5)g.fillRect(X(c-1.4)+Math.random()*12,t,3,1);else g.fillRect(t,X(c-1.4)+Math.random()*12,1,3);}
   const tex=new T.CanvasTexture(gc);tex.magFilter=T.NearestFilter;
-  const gr=new T.Mesh(new T.PlaneGeometry(GS,GS),new T.MeshLambertMaterial({map:tex}));gr.rotation.x=-PI/2;gr.receiveShadow=true;W.add(gr);
+  const gr=new T.Mesh(new T.PlaneGeometry(GS,GS),new T.MeshPhongMaterial({map:tex,shininess:4,specular:0x111111}));gr.rotation.x=-PI/2;gr.receiveShadow=true;W.add(gr);
   const bc=document.createElement('canvas');bc.width=32;bc.height=16;const bg=bc.getContext('2d');bg.fillStyle='#2a2622';bg.fillRect(0,0,32,16);
   bg.fillStyle='#5a4638';for(let r=0;r<2;r++)for(let i=-1;i<3;i++)bg.fillRect(i*16+(r?8:0)+1,r*8+1,14,6);
   const bt=new T.CanvasTexture(bc);bt.magFilter=T.NearestFilter;bt.wrapS=bt.wrapT=T.RepeatWrapping;
@@ -791,7 +791,7 @@ function buildWarehouse(){const w=56,d=40,R=room('warehouse',w,d,0x34322c,0x3a38
   for(let i=0;i<14;i++){g.fillStyle=pick(['rgba(20,16,10,.55)','rgba(60,30,20,.4)','rgba(40,70,20,.35)']);g.beginPath();g.ellipse(Math.random()*512,Math.random()*512,20+Math.random()*60,10+Math.random()*40,Math.random()*3,0,PI*2);g.fill();}
   g.strokeStyle='#1a1814';g.lineWidth=2;for(let i=0;i<30;i++){g.beginPath();let x=Math.random()*512,y=Math.random()*512;g.moveTo(x,y);for(let k=0;k<5;k++){x+=(Math.random()-.5)*60;y+=(Math.random()-.5)*60;g.lineTo(x,y);}g.stroke();}
   g.save();g.translate(256,470);g.font='bold 34px monospace';g.textAlign='center';g.fillStyle='rgba(170,20,20,.75)';g.fillText('KEEP OUT',0,0);g.font='bold 20px monospace';g.fillText('- RATINI -',0,26);g.restore();
-  const ft=new T.CanvasTexture(fc);ft.magFilter=T.NearestFilter;const fl=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshLambertMaterial({map:ft}));fl.rotation.x=-PI/2;fl.position.y=.02;fl.receiveShadow=true;R.g.add(fl);
+  const ft=new T.CanvasTexture(fc);ft.magFilter=T.NearestFilter;const fl=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshPhongMaterial({map:ft,shininess:4,specular:0x111111}));fl.rotation.x=-PI/2;fl.position.y=.02;fl.receiveShadow=true;R.g.add(fl);
   const rust=[0x5a3a2a,0x4a3a30,0x6a4a34,0x3a3a3a];
   /* shelving aisles, some knocked over */
   const nA=3+Math.floor(Math.random()*3);for(let i=0;i<nA;i++){const x=-w/2+6+(i+.5)*(w-12)/nA+(Math.random()-.5)*3,z=-4+(Math.random()-.5)*8,len=6+Math.random()*7,tip=Math.random()<.25;
@@ -1143,7 +1143,7 @@ const MOODS={
   inside:{bg:0x14110c,fog:[60,120],hemi:[0xfff0d8,0x3a3028,.8],sun:[0xffe0b0,.45],lamp:1.6},
   dusk:{bg:0x7a4a40,fog:[40,100],hemi:[0xffb090,0x3a2a30,.55],sun:[0xff8a50,.75],lamp:.6}};
 function setMood(m){const o=MOODS[m];S.background.setHex(o.bg);S.fog.color.setHex(o.bg);S.fog.near=o.fog[0];S.fog.far=o.fog[1];
-  hemi.color.setHex(o.hemi[0]);hemi.groundColor.setHex(o.hemi[1]);hemi.intensity=o.hemi[2];sun.color.setHex(o.sun[0]);sun.intensity=o.sun[1];lamp.intensity=o.lamp;flashOn=!!o.flash;torch.intensity=flashOn?2.6:0;socLamp.intensity=flashOn?1.5:0;tbeam.visible=flashOn;sun.castShadow=!flashOn;setMusic(m);curMood=m;muffle(m);}
+  hemi.color.setHex(o.hemi[0]);hemi.groundColor.setHex(o.hemi[1]);hemi.intensity=o.hemi[2];sun.color.setHex(o.sun[0]);sun.intensity=o.sun[1];lamp.intensity=o.lamp;flashOn=!!o.flash;torch.intensity=flashOn?12:0;socLamp.intensity=flashOn?1.5:0;tbeam.visible=flashOn;sun.castShadow=!flashOn;setMusic(m);curMood=m;muffle(m);}
 
 /* ---------- game state ---------- */
 const bullets=[],ebullets=[],trM=M(0xfff060,0xffc020),trG=box(.16,.16,1.1),ebM=M(0xff4030,0xc01800),ebG=sph(.26,6);
@@ -1878,11 +1878,10 @@ function startGame(){if(!titleOn||!kitReady)return;audioInit();titleOn=false;tit
 let cut=null;
 const INTRO=[[.6,'Narrator','#c8c0a8','Ellay, 3615. Above the smog, the Feathered Freedom Fighters patrol the night.',4.2],
  [5.0,'Sgt. Slooby','#7ab0ff',"Captain, Sgt. Slooby here. Ratini's gang is on the prowl tonight. Keep your eyes peeled.",4.4],
- [9.6,'Captain Cockatoo','#8fe04a','Copy that, Sarge. Off the record, as always.',3],
- [12.8,'Socrates','#ff6a5a','Hrmph. In my day, patrol meant walking. In the rain. Uphill.',3.4],
- [17.5,'Socrates','#ff6a5a','Flak! Stay sharp, Captain. Weave, weave!',3],
- [99,'Captain Cockatoo','#8fe04a',"I'm hit!",1.2],[99,'Socrates','#ff6a5a','Captain!',1],
- [99,'Captain Cockatoo','#8fe04a','Socrates, get clear! Find me at The Rusty Perch!',2.6]];
+ [9.8,'Captain Cockatoo','#8fe04a','Copy that, Sarge. Off the record, as always.',2.6],
+ [12.8,'Socrates','#ff6a5a','Hrmph. In my day, patrol meant walking. In the rain. Uphill.',3.2],
+ [18.7,'Captain Cockatoo','#8fe04a',"I'm hit!",1],[19.9,'Socrates','#ff6a5a','Captain!',1],
+ [21.0,'Captain Cockatoo','#8fe04a','Socrates, get clear! Find me at The Rusty Perch!',2.4]];
 VO.push(["ratini_01","Ratini","Well, well. The Captain and the tin can owl."],["ratini_02","Ratini","You think you can waltz into MY city, wreck MY boys and walk away?"],["socrates_b1","Socrates","Your voice still sounds like a tea kettle, Ratini."],["ratini_03","Ratini","WHO SAID THAT? Nobody makes fun of the voice!"],["captain_04","Captain Cockatoo","Give it up, Ratini. It's over."],["ratini_04","Ratini","Over? Kid, I'm just getting BIG."],["ratini_05","Ratini","HA HA HA HA! Who's laughing NOW?"],["ratini_06","Ratini","Here comes the champ!"],["ratini_07","Ratini","Round two, featherbrain!"],["ratini_08","Ratini","No! My suit! My beautiful suit!"],["ratini_09","Ratini","This isn't over, Cockatoo! You hear me? THIS ISN'T OVER!"],["socrates_b2","Socrates","Aim for the suit! He loves that suit!"],["socrates_b3","Socrates","Big doesn't mean smart, Ratini!"],["socrates_b4","Socrates","Jump when he slams, Captain! Jump!"],["socrates_cheer","Socrates","Ha! Back in my day we'd have thrown a parade. Close enough."],["petra_r01","Petra (radio)","Captain, it's Petra! And before you ask, yes, my hair looks fabulous."],["petra_r02","Petra (radio)","Dr. Pinfeather has drones snatching folks right off the streets of Featherton!"],["captain_05","Captain Cockatoo","Pinfeather? That nut doesn't even know he's a bird."],["petra_r03","Petra (radio)","Well, his drones know exactly what they're doing. Hurry. I've got a plan. It only has fourteen steps."],["socrates_b5","Socrates","Fourteen. She's getting efficient."],["captain_06","Captain Cockatoo","Let's fix the bike, Socrates. Featherton needs us."],["socrates_21","Socrates","Quit gawking and fix that bike. Featherton's waiting."],["captain_close1","Captain Cockatoo","Whoa! Close one!"],["captain_close2","Captain Cockatoo","They're shooting at us!"],["captain_close3","Captain Cockatoo","Hold it together, old girl!"],["barkley_q01","Officer Barkley","Captain! Ratini's goons keep raiding our supply runs."],["barkley_q02","Officer Barkley","Knock out 8 of them and I'll tune your blaster for rapid fire. Here, some ammo to get you started."],["barkley_q03","Officer Barkley",/^Still counting/],["barkley_q04","Officer Barkley","Ha! The streets are quieter already."],["barkley_q05","Officer Barkley","Hand me that blaster... there. Rapid fire, and a full load of ammo."],["barkley_q06","Officer Barkley",/^What do you need/]);SOC_CURE.forEach((t,i)=>VO.push(['socrates_cure'+(i+1),'Socrates',t]));BARK_FLAVOR.forEach((t,i)=>VO.push(['barkley_f'+(i+1),'Officer Barkley',t]));RAT_TAUNTS.forEach((t,i)=>VO.push(['ratini_t'+(i+1),'Ratini',t]));
 INTRO.forEach((l,i)=>VO.push(['intro_'+String(i+1).padStart(2,'0'),l[1],l[3]]));
 function capShow(who,col,t,dur){if(cut&&comm&&(who==='Socrates'||who==='Sgt. Slooby')){comm.who=who;comm.until=cut.t+(dur||Math.max(1.2,t.length*.065));}$('capn').textContent=who;$('capn').style.color=col;$('capt').textContent=t;$('cap').style.opacity=document.body.classList.contains('flying')?0:1;speak(t,who);}
@@ -1910,9 +1909,9 @@ function startIntro(){if(!comm)comm=buildComm();comm.who=null;document.body.clas
   const cb=mk(),sbk=mk();recolor(sbk,0x5a9a1a,0x3f7a3a);bikeGlow.emissive.setHex(0x40c0ff);
   const soc=makeNPC(SOCRATES);S.add(soc.g);if(soc.ll)soc.ll.rotation.x=soc.lr.rotation.x=-1.3;
   const thr=thrusterModel(),cel=cellModel();thr.scale.setScalar(WK);cel.scale.setScalar(WK);thr.visible=cel.visible=false;S.add(thr,cel);
-  cut={t:0,i:0,cb,sbk,soc,thr,cel,start:new T.Vector3(BIKE2[0]-300,34,BIKE2[1]-6),hitAt:null,shot:null,crashed:false,done:false};
+  cut={t:0,i:0,cb,sbk,soc,thr,cel,crashed:false,done:false};setMood('night');hemi.intensity=.6;sun.intensity=.35;S.fog.far=190;torch.intensity=6;torch.distance=110;torch.angle=.42;tbeam.visible=false;
   if(rig){rig.cur=null;rigPlay('idle',0);}}
-function endIntro(){if(!cut)return;const c=cut;cut=null;torch.distance=46;torch.angle=.52;if(c.bolts)c.bolts.forEach(b=>S.remove(b.m));fireHeld=false;$('comm').style.display='none';document.body.classList.remove('flying');hero.rotation.order='XYZ';hero.visible=true;cam.fov=55;cam.updateProjectionMatrix();if(c.shooters)c.shooters.forEach(g=>S.remove(g.r.g));shake=1;if(c.flak)c.flak.forEach(b=>S.remove(b.m));if(c.fatal)S.remove(c.fatal.m);$('flyhint').style.opacity=0;pressed.clear();tapped.clear();for(const o of[c.cb,c.sbk,c.soc.g,c.thr,c.cel])S.remove(o);if(c.shot)S.remove(c.shot);
+function endIntro(){if(!cut)return;const c=cut;cut=null;torch.distance=62;torch.angle=.7;setMood('night');if(c.goon)S.remove(c.goon.g);if(c.rk)S.remove(c.rk);if(c.bolts)c.bolts.forEach(b=>S.remove(b.m));fireHeld=false;$('comm').style.display='none';document.body.classList.remove('flying');hero.rotation.order='XYZ';hero.visible=true;cam.fov=55;cam.updateProjectionMatrix();if(c.shooters)c.shooters.forEach(g=>S.remove(g.r.g));shake=1;if(c.flak)c.flak.forEach(b=>S.remove(b.m));if(c.fatal)S.remove(c.fatal.m);$('flyhint').style.opacity=0;pressed.clear();tapped.clear();for(const o of[c.cb,c.sbk,c.soc.g,c.thr,c.cel])S.remove(o);if(c.shot)S.remove(c.shot);
   bikeGlow.emissive.setHex(0x000000);document.body.classList.remove('cutting');$('cut').style.display='none';$('cap').style.opacity=0;hush();
   bike.rotation.z=.12;smokes.push([BIKE2[0]-2,BIKE2[1]]);place(city,BIKE2[0]-6,BIKE2[1]+7,PI);vy=0;$fade.style.opacity=0;
   setTimeout(()=>say('Captain Cockatoo','#8fe04a',["Ugh... Ratini's goons. They knocked the thruster and the power cell clean off my bike.","Socrates will head for The Rusty Perch. That robot eye of his can track the parts."],()=>banner('Find Socrates at The Rusty Perch.\nHe can track your missing parts.',3600)),400);}
@@ -1925,91 +1924,56 @@ function shooterAt(c,x,z,cp){let g;if(c.shooters.length<16){const r=makeRat(Math
   g.gun=new T.Vector3(x+Math.sin(g.r.g.rotation.y)*1.2,y+3.6,z+Math.cos(g.r.g.rotation.y)*1.2);return g;}
 function flyBoost(){const pad=readPad();return !!(keys.ShiftLeft||keys.ShiftRight||touchRT||(pad&&((pad.buttons[6]&&pad.buttons[6].value>.3)||(pad.buttons[1]&&pad.buttons[1].pressed))));}
 function roofAt(x,z){let h=0;for(const r of city.rects)if(r.h&&Math.abs(x-r.x)<r.hw+1.5&&Math.abs(z-r.z)<r.hd+1.5)h=Math.max(h,r.h);return h;}
-function cutTick(dt){const c=cut;c.t+=dt;const t=c.t,P=hero.position,FATAL=46;
-  if(!c.pos){c.pos=c.start.clone();c.pos.x=BIKE2[0]-120;c.head=PI/2;c.pitch=0;c.bank=0;c.spd=24;c.flak=[];c.flakT=6;c.bombT=11;c.near=0;
-    c.shooters=[];document.body.classList.add('flying');setMood('night');hemi.intensity=.45;sun.intensity=.22;S.fog.far=150;torch.intensity=3.2;torch.distance=110;torch.angle=.42;tbeam.visible=false;cam.fov=72;cam.updateProjectionMatrix();$('flyhint').style.opacity=1;setTimeout(()=>$('flyhint').style.opacity=0,7000);}
-  const hitT=c.hitAt?c.hitT:1e9;
-  while(c.i<INTRO.length){const L=INTRO[c.i];const at=L[0]<90?L[0]:hitT+[.1,1.2,2.3][c.i-(INTRO.length-3)];if(t<at)break;capShow(L[1],L[2],L[3],L[4]);if(L[1]==='Sgt. Slooby'){tone(1200,.06,'square',.06);tone(1500,.06,'square',.06,0,.1);}c.capEnd=at+L[4];c.i++;}
+/* the opening, shot by shot (a guide until Mike's own animation replaces it) */
+const SH={spd:18,hit:18.6,land:22.4};
+function introSetup(c){const z0=BIKE2[1]-2,hitX=BIKE2[0]-36;c.base=new T.Vector3(hitX-SH.spd*SH.hit,40,z0);
+  let gx=hitX+26,gz=z0+16,gy=0;search:for(const dx of[26,18,34,10,42])for(const dz of[14,18,22,26,-14,-18,-22,-26]){const h=roofAt(hitX+dx,z0+dz);if(h>0){gx=hitX+dx;gz=z0+dz;gy=h;break search;}}
+  const g=makeRat('gunner');g.g.scale.setScalar(1.3);g.g.position.set(gx,gy,gz);g.g.rotation.y=Math.atan2(hitX-gx,z0-gz);c.goon=g;
+  const tube=new T.Mesh(cyl(.35,.35,2.6,10),M(0x4a5a3a));tube.rotation.x=PI/2;tube.position.set(.6,2.9,.6);g.g.add(tube);g.aR.rotation.set(-1.6,0,0);g.aL.rotation.set(-1.4,0,.3);}
+function capPos(c,t){return c.base.clone().add(new T.Vector3(SH.spd*t,Math.sin(t*1.3)*.6,0));}
+function cutTick(dt){const c=cut;if(!c.base)introSetup(c);const slow=c.t>17.9&&c.t<19.3;c.t+=dt*(slow?.28:1);const t=c.t,P=hero.position;
+  while(c.i<INTRO.length&&t>=INTRO[c.i][0]){const L=INTRO[c.i];capShow(L[1],L[2],L[3],L[4]);if(L[1]==='Sgt. Slooby'){tone(1200,.06,'square',.06);tone(1500,.06,'square',.06,0,.1);}c.capEnd=L[0]+L[4];c.i++;}
   if(c.capEnd&&t>c.capEnd)$('cap').style.opacity=0;
-  let cp,fwd;
-  if(!c.hitAt){
-    /* plane controls: left/right turns with a bank, up climbs, down dives */
-    const[lx,ly]=flyInput();const boost=flyBoost();
-    c.head-=lx*1.5*dt;c.bank+=(lx*.75-c.bank)*Math.min(1,dt*4);
-    c.pitch+=((ly*.75)-c.pitch)*Math.min(1,dt*3.2);
-    c.spd+=((boost?40:24)-c.spd)*Math.min(1,dt*2);
-    fwd=new T.Vector3(Math.sin(c.head)*Math.cos(c.pitch),Math.sin(c.pitch),Math.cos(c.head)*Math.cos(c.pitch));
-    c.pos.addScaledVector(fwd,c.spd*dt);
-    const rr=Math.hypot(c.pos.x,c.pos.z),lim=RAD-30;if(rr>lim){c.pos.x*=lim/rr;c.pos.z*=lim/rr;c.head+=ang(Math.atan2(-c.pos.x,-c.pos.z)-c.head)*Math.min(1,dt*1.5);if(!c.edgeSaid){c.edgeSaid=1;capShow('Socrates','#ff6a5a',"Edge of the city, Captain. Nothing out there but smog.");c.capEnd=t+2.5;}}
-    const roof=roofAt(c.pos.x,c.pos.z),floor=Math.max(3.5,roof+3);
-    if(c.pos.y<floor){if(roof>0&&c.pos.y<roof+1&&!c.scrape){c.scrape=.8;shake=.6;play('slam');puff(c.pos.x,c.pos.y,c.pos.z,0xffd080,5,.3);capShow('Captain Cockatoo','#8fe04a','Pull up, pull up!');c.capEnd=t+1.2;}c.pos.y=floor;c.pitch=Math.max(c.pitch,.15);}
-    c.scrape=Math.max(0,(c.scrape||0)-dt);c.pos.y=Math.min(80,c.pos.y);
-    cp=c.pos.clone();
-    c.cb.rotation.order='YXZ';c.cb.rotation.set(-c.pitch,c.head,-c.bank*.9);
-    /* flak tracers and lobbed bombs from the streets below */
-    c.flakT-=dt;if(t>5&&c.flakT<=0){c.flakT=Math.max(.35,1.3-t*.025);const lead=1.1,tx=cp.x+fwd.x*c.spd*lead+(Math.random()-.5)*12,ty=cp.y+fwd.y*c.spd*lead+(Math.random()-.5)*6,tz=cp.z+fwd.z*c.spd*lead+(Math.random()-.5)*12;
-      const g=shooterAt(c,tx+(Math.random()-.5)*50+fwd.x*25,tz+(Math.random()-.5)*50+fwd.z*25,cp),from=g.gun.clone(),m=new T.Mesh(box(.5,.5,3),new T.MeshBasicMaterial({color:0xffb040}));
-      S.add(m);c.flak.push({m,from,to:new T.Vector3(tx,ty,tz),t:0,T:1.1});smoke(from.x,from.y,from.z,0xffd080,1.6,.2,0,0,true);play('eshot');}
-    c.bombT-=dt;if(t>9&&c.bombT<=0){c.bombT=Math.max(1.4,3.2-t*.04);const tx=cp.x+fwd.x*c.spd*2.2+(Math.random()-.5)*14,tz=cp.z+fwd.z*c.spd*2.2+(Math.random()-.5)*14,ty=cp.y+fwd.y*c.spd*2.2;
-      const g=shooterAt(c,tx+(Math.random()-.5)*30,tz+(Math.random()-.5)*30,cp),m=new T.Mesh(sph(1.1,10),new T.MeshBasicMaterial({color:0xff5020}));S.add(m);c.flak.push({m,bomb:true,from:g.gun.clone(),to:new T.Vector3(tx,ty,tz),t:0,T:2.2});play('rocket');}
-    c.fcd=(c.fcd||0)-dt;c.bolts=c.bolts||[];c.kills=c.kills||0;
-    if(flyFire()&&c.fcd<=0){c.fcd=.11;play('shoot');for(const a of[-1,1]){const o=new T.Vector3(a*.62,1.25,3.1).multiplyScalar(c.cb.scale.x).applyEuler(c.cb.rotation).add(cp);
-        const m=new T.Mesh(box(.22,.22,2.6),new T.MeshBasicMaterial({color:0xfff060}));m.position.copy(o);m.lookAt(o.clone().add(fwd));S.add(m);c.bolts.push({m,v:fwd.clone().multiplyScalar(150),t:0});}}
-    for(let i=c.bolts.length-1;i>=0;i--){const bl=c.bolts[i];bl.t+=dt;bl.m.position.addScaledVector(bl.v,dt);const bp=bl.m.position;let gone=bl.t>1.1||bp.y<roofAt(bp.x,bp.z);
-      if(!gone)for(const g of c.shooters){if(g.dead)continue;const q=g.r.g.position;if(Math.hypot(bp.x-q.x,bp.z-q.z)<3.2&&bp.y>q.y-1&&bp.y<q.y+6){g.dead=.01;c.kills++;gone=true;play('ratDie');puff(q.x,q.y+2.5,q.z,0xffd080,5,.35);$('fkills').textContent='GOONS '+c.kills;if(c.kills===1||c.kills%5===0){capShow('Captain Cockatoo','#8fe04a',pick(["Got one!","Scratch one rat!","That's for my paint job!"]));c.capEnd=t+1.3;}break;}}
-      if(!gone)for(let j=c.flak.length-1;j>=0;j--){const f=c.flak[j];if(f.m.position.distanceTo(bp)<(f.bomb?3.2:1.6)){for(let q=0;q<6;q++)smoke(f.m.position.x+(Math.random()-.5)*3,f.m.position.y+(Math.random()-.5)*3,f.m.position.z+(Math.random()-.5)*3,q%2?0xffa040:0x2a2826,4,.8,0,2,q%2===0);play(f.bomb?'boom':'eshot');S.remove(f.m);c.flak.splice(j,1);gone=true;break;}}
-      if(gone){S.remove(bl.m);c.bolts.splice(i,1);}}
-    for(const g of c.shooters)if(g.dead){g.dead+=dt;g.r.g.rotation.x=-Math.min(1.5,g.dead*3);if(g.dead>1.2)g.r.g.visible=false;}
-    if(t>=FATAL&&!c.fatal){const g=shooterAt(c,cp.x+fwd.x*45+12,cp.z+fwd.z*45,cp);c.fatal={m:new T.Mesh(box(.9,.9,4),new T.MeshBasicMaterial({color:0xff3020})),t:0,from:g.gun.clone()};S.add(c.fatal.m);play('eshot');capShow('Socrates','#ff6a5a','Missile! Captain, break left!');c.capEnd=t+1.4;}
-    if(c.fatal){const f=c.fatal;f.t+=dt;const k=Math.min(1,f.t/1.3);f.m.position.lerpVectors(f.from,cp,k);f.m.lookAt(cp);if(Math.random()<.8)smoke(f.m.position.x,f.m.position.y,f.m.position.z,0xffa040,1.2,.4,0,0,true);
-      if(k>=1){S.remove(f.m);c.hitAt=cp.clone();c.hitT=t;c.fallHead=c.head;play('boom');shake=.9;
-        for(let q=0;q<12;q++)smoke(cp.x+(Math.random()-.5)*4,cp.y+(Math.random()-.5)*3,cp.z,q%2?0xffa040:0x222020,5,1,2,3,q%2===0);
-        c.thr.visible=c.cel.visible=true;c.thr.position.copy(cp);c.cel.position.copy(cp);c.thrV=new T.Vector3(14,10,-18);c.celV=new T.Vector3(-6,12,20);bikeGlow.emissive.setHex(0x401010);document.body.classList.remove('flying');}}}
-  else{const landT=c.hitT+4.6,f=Math.min(1,(t-c.hitT)/4.6),h=c.hitAt,end=new T.Vector3(BIKE2[0],0,BIKE2[1]);
-    cp=new T.Vector3(h.x+(end.x-h.x)*f,h.y*(1-f*f)+Math.sin(f*PI)*4,h.z+(end.z-h.z)*f);
-    c.cb.rotation.set(0,c.fallHead+f*9,Math.sin(t*9)*.5*(1-f)+(f>=1?.12:0));
+  /* the Captain's bike: cruising, then hit, then spiralling down to the street */
+  let cp;const hitP=capPos(c,SH.hit);
+  if(t<SH.hit){cp=capPos(c,t);c.cb.rotation.set(0,PI/2,Math.sin(t*1.1)*.06);}
+  else{if(!c.hitDone){c.hitDone=1;play('boom');shake=1;flashScreen();for(let q=0;q<14;q++)smoke(hitP.x+(Math.random()-.5)*4,hitP.y+(Math.random()-.5)*3,hitP.z,q%2?0xffa040:0x222020,5,1,2,3,q%2===0);
+      c.thr.visible=c.cel.visible=true;c.thr.position.copy(hitP);c.cel.position.copy(hitP);c.thrV=new T.Vector3(10,12,-16);c.celV=new T.Vector3(-4,14,18);bikeGlow.emissive.setHex(0x401010);if(c.rk){S.remove(c.rk);c.rk=null;}}
+    const f=Math.min(1,(t-SH.hit)/(SH.land-SH.hit)),end=new T.Vector3(BIKE2[0],0,BIKE2[1]);
+    cp=new T.Vector3(hitP.x+(end.x-hitP.x)*f,hitP.y*(1-f*f)+Math.sin(f*PI)*5,hitP.z+(end.z-hitP.z)*f);
+    c.cb.rotation.set(Math.sin(t*5)*.3*(1-f),PI/2+f*8,Math.sin(t*9)*.6*(1-f)+(f>=1?.12:0));
     if(f<1&&Math.random()<.9)smoke(cp.x,cp.y+1.5,cp.z,Math.random()<.4?0xff8030:0x2a2826,3.5,1.6,1,1,Math.random()<.4);
-    for(const[o,v]of[[c.thr,c.thrV],[c.cel,c.celV]]){if(!v)continue;v.y-=20*dt;o.position.addScaledVector(v,dt);o.rotation.x+=dt*8;o.rotation.z+=dt*5;if(o.position.y<-5)o.visible=false;}
-    if(f>=1&&!c.crashed){c.crashed=true;play('boom');play('slam');shake=1.2;for(let q=0;q<16;q++)smoke(end.x+(Math.random()-.5)*8,1+Math.random()*3,end.z+(Math.random()-.5)*8,q%3?0x2a2826:0xffa040,6,2.5,3,4,q%3===0);}
-    if(t>landT+.9&&!c.done){c.done=true;$fade.style.opacity=1;}
-    if(t>landT+1.6){endIntro();return;}}
-  /* flak and bombs: close calls rattle you, the bike holds together until the missile */
-  for(let i=c.flak.length-1;i>=0;i--){const b=c.flak[i];b.t+=dt;const k=b.t/b.T,kk=Math.min(1.3,k),pt=b.from.clone().lerp(b.to,kk);
-    if(b.bomb)pt.y=b.from.y+(b.to.y-b.from.y)*Math.sin(Math.min(1,k)*PI/2);b.m.position.copy(pt);if(!b.bomb)b.m.lookAt(b.to.x+(b.to.x-b.from.x),b.to.y*2,b.to.z+(b.to.z-b.from.z));else if(Math.random()<.6)smoke(pt.x,pt.y-1,pt.z,0x3a3430,1.5,.8,0,0,false);
-    const dd=pt.distanceTo(cp),R=b.bomb?7:2.8;
-    if(!c.hitAt&&(dd<R||(b.bomb&&k>=1))){
-      if(b.bomb){for(let q=0;q<10;q++)smoke(pt.x+(Math.random()-.5)*6,pt.y+(Math.random()-.5)*6,pt.z+(Math.random()-.5)*6,q%2?0xffa040:0x2a2826,5,1,1,3,q%2===0);play('boom');}
-      if(dd<R){c.near++;shake=b.bomb?.9:.5;play('slam');puff(cp.x,cp.y+1,cp.z,0xffa040,4,.3);capShow('Captain Cockatoo','#8fe04a',pick(['Whoa! Close one!','They\'re shooting at us!','Hold it together, old girl!']));c.capEnd=t+1.4;}
-      S.remove(b.m);c.flak.splice(i,1);continue;}
-    if(k>1.3){puff(pt.x,pt.y,pt.z,0xffd080,5,.5);S.remove(b.m);c.flak.splice(i,1);}}
-  setFlame(c.cb,!c.hitAt);setFlame(c.sbk,true);c.cb.position.copy(cp);
-  /* the Captain rides the bike: copy its position and tilt */
-  P.copy(cp).add(new T.Vector3(0,1.1,0).applyEuler(c.cb.rotation));hero.rotation.order='YXZ';hero.rotation.copy(c.cb.rotation);if(c.hitAt&&!c.crashed)hero.rotation.z+=Math.sin(t*12)*.3;face=c.cb.rotation.y;
-  /* Socrates flies on your wing, then peels away after the hit */
-  const hd=c.hitAt?c.fallHead:c.head;
-  if(!c.hitAt||t<c.hitT+1.2){const rx=-Math.cos(hd),rz=Math.sin(hd),tx=cp.x+rx*11+Math.sin(hd)*4,tz=cp.z+rz*11+Math.cos(hd)*4;
-    if(!c.sp)c.sp=new T.Vector3(tx,cp.y,tz);c.sp.x+=(tx-c.sp.x)*Math.min(1,dt*7);c.sp.z+=(tz-c.sp.z)*Math.min(1,dt*7);c.sp.y+=(cp.y+2+Math.sin(t*1.5+1)*.8-c.sp.y)*Math.min(1,dt*5);
-    c.sbk.rotation.order='YXZ';c.sbk.rotation.set(-c.pitch*.8,hd,-c.bank*.7);}
-  else{const k=t-c.hitT-1.2;c.sp.x+=Math.sin(hd-.8)*22*dt;c.sp.z+=Math.cos(hd-.8)*22*dt;c.sp.y+=k*5*dt;c.sbk.rotation.set(0,hd-.8,-.4);}
-  c.sbk.position.copy(c.sp);c.soc.g.position.copy(c.sp).add(new T.Vector3(0,1,0));c.soc.g.rotation.y=c.sbk.rotation.y;
-  if(rig)rig.mixer.update(dt);
-  /* chase camera behind the bike while flying; follows the fall after the hit */
-  let want,look;
-  hero.visible=false;
-  const eye=new T.Vector3(0,5.6,-1.4).applyEuler(c.cb.rotation).add(cp);
-  {const d=c.hitAt?new T.Vector3(Math.sin(c.cb.rotation.y),-.6,Math.cos(c.cb.rotation.y)):fwd;torch.position.copy(eye).addScaledVector(d,4);torch.target.position.copy(eye).addScaledVector(d,60).add(new T.Vector3(0,-14,0));torch.target.updateMatrixWorld();}
-  if(!c.hitAt){const deg=((c.head*180/PI)%360+360)%360,dirs=['S','SW','W','NW','N','NE','E','SE'];$('fhdg').textContent=dirs[Math.round(deg/45)%8]+' '+String(Math.round(deg)).padStart(3,'0');
-    $('falt').textContent='ALT '+String(Math.round(cp.y*2)).padStart(3,'0');$('fspd').textContent='SPD '+String(Math.round(c.spd*4)).padStart(3,'0');
-    $('fhor').style.transform='rotate('+(c.bank*.55*180/PI).toFixed(1)+'deg) translateY('+(c.pitch*60).toFixed(0)+'vh)';
-    const danger=c.flak.some(b=>b.m.position.distanceTo(cp)<(b.bomb?22:14))||!!c.fatal;$('fwarn').textContent=c.fatal?'MISSILE LOCK':'FLAK';$('fwarn').style.opacity=danger&&Math.floor(t*6)%2?1:0;}
-  else{$('fwarn').textContent='MAYDAY';$('fwarn').style.opacity=Math.floor(t*8)%2;$('fhor').style.transform='rotate('+(t*400%360)+'deg)';}
-  if(!c.hitAt){const dir=fwd.clone();cam.position.copy(eye);cam.lookAt(eye.clone().add(dir.multiplyScalar(20)).add(new T.Vector3(0,-7,0)));cam.rotateZ(-c.bank*.55);}
-  else{/* spinning, falling, smoke everywhere */const k=t-c.hitT;cam.position.copy(eye);const sp=k*7;cam.lookAt(eye.x+Math.sin(c.fallHead+sp)*20,eye.y-6-k*8,eye.z+Math.cos(c.fallHead+sp)*20);cam.rotateZ(Math.sin(k*9)*.6);
-    if(Math.random()<.9)smoke(eye.x+(Math.random()-.5)*3,eye.y+(Math.random()-.5)*2,eye.z+(Math.random()-.5)*3,Math.random()<.5?0xff8030:0x2a2826,3,1,0,0,Math.random()<.5);
-    if(k>2.2&&!c.done){c.done=true;$fade.style.opacity=1;}if(k>2.9){play('boom');play('slam');endIntro();return;}}
-  shake=Math.max(0,shake-dt*2.5);if(shake>0){cam.position.x+=(Math.random()-.5)*shake;cam.position.y+=(Math.random()-.5)*shake;}
-  camF.x=P.x;camF.z=P.z;}
-{const fb=$('ffire');const on=e=>{e.preventDefault();fireHeld=true;fb.classList.add('on');try{fb.setPointerCapture(e.pointerId);}catch(_){}},off=()=>{fireHeld=false;fb.classList.remove('on');};fb.addEventListener('pointerdown',on);fb.addEventListener('pointerup',off);fb.addEventListener('pointercancel',off);}
+    for(const[o,v]of[[c.thr,c.thrV],[c.cel,c.celV]]){v.y-=20*dt;o.position.addScaledVector(v,dt);o.rotation.x+=dt*8;o.rotation.z+=dt*5;if(o.position.y<-5)o.visible=false;}
+    if(f>=1&&!c.crashed){c.crashed=true;play('boom');play('slam');shake=1.3;for(let q=0;q<16;q++)smoke(end.x+(Math.random()-.5)*8,1+Math.random()*3,end.z+(Math.random()-.5)*8,q%3?0x2a2826:0xffa040,6,2.5,3,4,q%3===0);}}
+  setFlame(c.cb,t<SH.hit);setFlame(c.sbk,true);c.cb.position.copy(cp);P.copy(cp).add(new T.Vector3(0,1.1,0));hero.rotation.order='YXZ';hero.rotation.copy(c.cb.rotation);face=c.cb.rotation.y;
+  /* Socrates: just ahead on the near side, then he banks away after the hit */
+  let sp;if(t<19.6){sp=capPos(c,t).add(new T.Vector3(7,1.5+Math.sin(t*1.5+1)*.6,-9));c.sbk.rotation.set(0,PI/2,Math.sin(t*1.2)*.06);}
+  else{const k=t-19.6;sp=capPos(c,19.6).add(new T.Vector3(7+k*20,1.5+k*k*2,-9-k*k*5));c.sbk.rotation.set(0,PI/2-Math.min(.9,k*.5),-.5);}
+  c.sbk.position.copy(sp);c.soc.g.position.copy(sp).add(new T.Vector3(0,1,0));c.soc.g.rotation.y=c.sbk.rotation.y;
+  /* the goon on the roof: aims, fires the rocket */
+  const gq=c.goon.g.position,gh=gq.clone().add(new T.Vector3(0,3,0));
+  if(t>16.6&&!c.fired){c.fired=1;play('rocket');c.rk=new T.Mesh(box(.6,.6,2.4),M(0xff5020,0xff3000));S.add(c.rk);}
+  if(c.rk){const k=Math.min(1,(t-16.6)/(SH.hit-16.6)),tg=capPos(c,SH.hit);c.rk.position.lerpVectors(gh,tg,k);c.rk.lookAt(tg);if(Math.random()<.9)smoke(c.rk.position.x,c.rk.position.y,c.rk.position.z,0xffa040,1.4,.5,0,0,true);}
+  if(rig)rig.mixer.update(dt);hero.visible=!(t>21.6);
+  /* cameras, one per shot */
+  let pos,look;
+  if(t<4.6){const k=t/4.6,q=capPos(c,t);pos=q.clone().add(new T.Vector3(34-12*k,22-12*k,30-14*k));look=q.clone().add(new T.Vector3(2,1,-3));}
+  else if(t<9.6){const q=capPos(c,t);pos=q.clone().add(new T.Vector3(3,3,19));look=q.clone().add(new T.Vector3(5,1.5,-5));}
+  else if(t<12.6){const q=capPos(c,t);pos=q.clone().add(new T.Vector3(15-(t-9.6)*1.5,4,4));look=q.clone().add(new T.Vector3(0,3.2,0));}
+  else if(t<16.1){pos=sp.clone().add(new T.Vector3(-9,4.5,-6));look=sp.clone().add(new T.Vector3(10,2,2));}
+  else if(t<17.9){const tg=capPos(c,t),bk=gh.clone().sub(tg).setY(0).normalize();pos=gh.clone().addScaledVector(bk,5).add(new T.Vector3(0,1.8,0));look=gh.clone().lerp(tg,.55);}
+  else if(t<19.3){const rp=c.rk?c.rk.position.clone():cp.clone();const dir=capPos(c,SH.hit).sub(gh).normalize();pos=rp.clone().addScaledVector(dir,-7).add(new T.Vector3(0,1.5,0));if(c.hitDone)pos=hitP.clone().add(new T.Vector3(-8,2,9));look=capPos(c,Math.min(t,SH.hit));}
+  else if(t<21.6){pos=new T.Vector3(BIKE2[0]+26,26,BIKE2[1]+38);look=cp;}
+  else{const eye=cp.clone().add(new T.Vector3(0,5,0)),k=t-21.6;pos=eye;look=eye.clone().add(new T.Vector3(Math.sin(PI/2+k*6)*20,-8-k*10,Math.cos(PI/2+k*6)*20));
+    if(Math.random()<.9)smoke(eye.x+(Math.random()-.5)*3,eye.y,eye.z+(Math.random()-.5)*3,Math.random()<.5?0xff8030:0x2a2826,3,1,0,0,Math.random()<.5);}
+  if(!c.lastShot||c.lastShot!==shotId(t)){c.lastShot=shotId(t);cam.position.copy(pos);}else cam.position.lerp(pos,Math.min(1,dt*6));
+  shake=Math.max(0,shake-dt*2.5);if(shake>0){cam.position.x+=(Math.random()-.5)*shake;cam.position.y+=(Math.random()-.5)*shake;}cam.lookAt(look);if(t>21.6)cam.rotateZ(Math.sin(t*9)*.5);
+  {torch.position.copy(cp).add(new T.Vector3(3,3,0));torch.target.position.copy(cp).add(new T.Vector3(40,-14,0));torch.target.updateMatrixWorld();}
+  camF.x=P.x;camF.z=P.z;
+  if(t>22.7&&!c.done){c.done=true;$fade.style.opacity=1;}
+  if(t>23.3)endIntro();}
+function shotId(t){return t<4.6?1:t<9.6?2:t<12.6?3:t<16.1?4:t<17.9?5:t<19.3?6:t<21.6?7:8;}
+function flashScreen(){$fade.style.transition='none';$fade.style.background='#fff';$fade.style.opacity=.85;requestAnimationFrame(()=>{$fade.style.transition='opacity .5s';$fade.style.opacity=0;setTimeout(()=>{$fade.style.background='';},600);});}
 $('skip').addEventListener('click',e=>{e.stopPropagation();if(cut){$fade.style.opacity=1;setTimeout(endIntro,350);}});
 addEventListener('pointerdown',()=>{audioInit();});addEventListener('keydown',e=>{audioInit();if(titleOn)startGame();else if(cut&&(e.key==='Escape'||e.key==='Enter')){$fade.style.opacity=1;setTimeout(endIntro,350);}});
 $('title').addEventListener('click',startGame);
