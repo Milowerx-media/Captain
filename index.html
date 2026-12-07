@@ -1236,7 +1236,7 @@ function setMood(m){const o=MOODS[m];S.background.setHex(o.bg);S.fog.color.setHe
 /* ---------- game state ---------- */
 /* the Captain's shots: glowing blue bolts you can see in the dark */
 function bolt(){const m=new T.Mesh(trG,trM),g=new T.Mesh(trGlowG,trGlowM),h=new T.Mesh(trHaloG,trHaloM);g.renderOrder=h.renderOrder=5;m.add(g,h);return m;}
-const VERSION='1.14';
+const VERSION='1.15';
 const bullets=[],ebullets=[],trM=new T.MeshBasicMaterial({color:0xd8f8ff,fog:false}),trG=new T.CylinderGeometry(.14,.14,1.8,8).rotateX(PI/2),trGlowG=new T.SphereGeometry(.5,12,8).scale(1,1,2.6),trGlowM=new T.MeshBasicMaterial({color:0x1e90ff,transparent:true,opacity:.7,blending:T.AdditiveBlending,depthWrite:false,fog:false}),trHaloG=new T.SphereGeometry(.95,12,8).scale(1,1,2.2),trHaloM=new T.MeshBasicMaterial({color:0x0a50ff,transparent:true,opacity:.28,blending:T.AdditiveBlending,depthWrite:false,fog:false}),ebM=M(0xff4030,0xc01800),ebG=sph(.26,6);
 const waterM=new T.MeshPhongMaterial({color:0x5ec8ff,emissive:0x1a6090,shininess:80});
 let hp=100,vy=0,face=PI,ph=0,amt=0,time=0,score=0,cool=0,aimT=0,flashT=0,inv=0,alive=true,ammo=40,roll=0,rollCD=0,rollDx=0,rollDz=0,atk=null,dive=false,diveDx=0,diveDz=0,
@@ -1304,7 +1304,8 @@ function radTick(dt){const P=hero.position;gasTick(dt);
   for(let i=radPools.length-1;i>=0;i--){const z=radPools[i];z.t-=dt;z.m.material.opacity=Math.min(.5,z.t/4);if(Math.hypot(z.x-P.x,z.z-P.z)<z.r)addRad(12*dt);if(z.t<=0){S.remove(z.m);radPools.splice(i,1);}}
   if(rad>=40&&alive){const drain=rad>=90?4:rad>=65?2:1;if(Math.random()<dt*2)tone(90+Math.random()*40,.05,'sawtooth',.03);setHp(hp-drain*dt);if(hp<=0)hurt(1);}
   if(world.lights)for(const l of world.lights){const f=Math.sin(time*13+l.ph)*Math.sin(time*3.7+l.ph*2);l.L.intensity=f>.85?0:l.base*(.75+.25*Math.random());}}
-function setAmmo(v){ammo=Math.max(0,Math.min(99,v));$am.textContent=ammo;$am.style.color=ammo>0?'#ffb24a':'#ff4a3a';}
+/* the blaster never runs dry */
+function setAmmo(v){ammo=99;$am.textContent='\u221e';$am.style.color='#6ad8ff';}
 function refreshQuests(){const L=[];
   if(finale===1)L.push('<b>The glowing horde!</b> Survive and knock them all out ('+horde.left+' left)');
   else if(finale===2)L.push('<b>Horde cleared!</b> Get to your hover bike and install the parts');
@@ -1384,7 +1385,7 @@ function talkPetra(){
   if(Q.petra===2)return[['Ha! The streets are quieter already.','Hand me that blaster... there. Rapid fire, and a full load of ammo.'],()=>{Q.petra=3;fireCool=.085;setAmmo(99);banner('Blaster upgraded: rapid fire!');}];
   return[[pick(PETRA_FLAVOR),"What do you need, Captain? I trade for water. You've got "+water+'.'],null,shopPetra()];}
 function buy(cost,fn,what){if(water<cost){pop(hero.position.x,5,hero.position.z,'Not enough water','#ff8a4a');play('empty');return;}setWater(water-cost);fn();play('pickup');pop(hero.position.x,5,hero.position.z,what,'#8fe04a');}
-function shopPetra(){return[['RadAway pills, clears radiation (3 water)',()=>buy(3,()=>addRad(-100),'Radiation cleared')],['30 cartridges (3 water)',()=>buy(3,()=>setAmmo(ammo+30),'+30 cartridges')],['Medkit, full health (5 water)',()=>buy(5,()=>setHp(100),'Full health')],['Nothing for now',null]];}
+function shopPetra(){return[['RadAway pills, clears radiation (3 water)',()=>buy(3,()=>addRad(-100),'Radiation cleared')],['Medkit, full health (5 water)',()=>buy(5,()=>setHp(100),'Full health')],['Nothing for now',null]];}
 function talkSocrates(){Q.talkedSoc=true;
   const join=[['Come with me. Help me track the parts.',()=>{Q.hintThr=true;Q.hintCell=true;startFollow();}],['Not yet',null]];
   if(!follower)return[['Hrmph. Captain Cockatoo. Back in my day we fixed our own bikes.',"Ratini's boys swiped your thruster. Word is it's "+thrHint+". And the sewer rats are hoarding a glowing power cell, "+cellHint+".",'This robotic eye of mine can lock onto tech signals. Want an old soldier along for the ride?'],null,join];
