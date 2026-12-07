@@ -68,7 +68,7 @@ body.cutting #tl,body.cutting #tr,body.cutting #mm,body.cutting #quests,body.cut
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .5s;z-index:4}
 #rot{position:fixed;inset:0;display:none;place-items:center;background:rgba(10,8,6,.88);z-index:6;text-align:center;font-size:12px;line-height:2;padding:24px}
 #rot b{display:block;font-size:40px;margin-bottom:8px;transform:rotate(90deg)}
-#tr{display:flex;flex-direction:column;align-items:flex-end;gap:6px;z-index:3}#menu{display:none;flex-direction:column;align-items:stretch;gap:6px}#tr.open #menu{display:flex}#mn{min-width:44px;font-size:14px;padding:6px 10px}
+#tr{display:flex;flex-direction:column;align-items:flex-end;gap:6px;z-index:3}#menu{display:none;flex-direction:column;align-items:stretch;gap:6px}#tr.open #menu{display:flex}#fpq{min-width:44px;font-size:16px;padding:4px 8px}#fpq.on{background:#2a6aa8}#mn{min-width:44px;font-size:14px;padding:6px 10px}
 #combo{position:fixed;top:max(220px,calc(env(safe-area-inset-top) + 220px));right:max(14px,env(safe-area-inset-right));font-size:16px;color:#ffe066;text-shadow:3px 3px 0 #14110c;opacity:0;transition:opacity .2s}
 .btn{font:inherit;font-size:10px;color:#fff;background:#2c3a44;border:3px solid #fff;padding:10px 12px;border-radius:0;box-shadow:3px 3px 0 #0e0c08;cursor:pointer;min-height:44px}
 .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #0e0c08}
@@ -122,7 +122,7 @@ body.autofire:not(.flying) #bRT,body.autofire:not(.flying):not(.fp) #aim{display
 <div id="hurt"></div><div id="radfx"></div>
 <div id="boss" style="display:none;position:fixed;left:50%;top:46px;transform:translateX(-50%);width:min(60vw,420px);z-index:5;text-align:center;font-size:10px;color:#ffb060;text-shadow:2px 2px 0 #000"><span id="bossn">GIANT ANT</span><div style="height:10px;border:2px solid #14110c;background:#2a1a10;margin-top:3px"><div id="bossb" style="height:100%;width:100%;background:linear-gradient(#ff8a30,#c83010)"></div></div></div>
 <div class="hud" id="tl"><span class="hx">Captain Cockatoo</span><div id="hpw"><div id="hp"></div></div>Ammo <span id="am">40</span> <span id="wpn"></span> · Parts <span id="pt">0</span>/2<span class="hx"><br>Water <span id="wt">0</span> · Score <span id="sc">0</span></span><br><span id="radl">Radiation</span><div id="radw"><div id="radb"></div></div><span id="weak" style="display:none;color:#b8ff5a">Weakened by gas</span><span id="cure" class="hx" style="display:none;font-size:.85em"></span><span class="hx">Scanner <span id="sig">&#9601;&#9601;&#9601;&#9601;</span><br><span id="lv">Downtown Ellay</span></span></div>
-<div class="hud" id="tr"><div style="display:flex;gap:6px"><button class="btn" id="pz" aria-label="Pause">&#10074;&#10074;</button><button class="btn" id="mn" aria-label="Menu">&#9776;</button></div><div id="menu"><button class="btn" id="fs">Full screen</button><button class="btn" id="zm">View</button><button class="btn" id="snd">Sound: on</button><button class="btn" id="mus">Music: on</button><button class="btn" id="vox">Voices: on</button><button class="btn" id="subs">Subtitles: off</button><button class="btn" id="fpb">View: top-down</button><button class="btn" id="afb">Auto-fire: on</button><button class="btn" id="px">Pixels</button><div id="ver2" style="font-size:8px;opacity:.6;text-align:center;padding:4px"></div></div></div>
+<div class="hud" id="tr"><div style="display:flex;gap:6px"><button class="btn" id="fpq" aria-label="First person">&#128065;</button><button class="btn" id="pz" aria-label="Pause">&#10074;&#10074;</button><button class="btn" id="mn" aria-label="Menu">&#9776;</button></div><div id="menu"><button class="btn" id="fs">Full screen</button><button class="btn" id="zm">View</button><button class="btn" id="snd">Sound: on</button><button class="btn" id="mus">Music: on</button><button class="btn" id="vox">Voices: on</button><button class="btn" id="subs">Subtitles: off</button><button class="btn" id="fpb">First person: off</button><button class="btn" id="afb">Auto-fire: on</button><button class="btn" id="px">Pixels</button><div id="ver2" style="font-size:8px;opacity:.6;text-align:center;padding:4px"></div></div></div>
 <div id="quests"></div>
 <canvas id="mm" width="150" height="150"></canvas>
 <div id="prompt"><kbd id="pk">A</kbd><span id="pl"></span></div>
@@ -151,7 +151,7 @@ const cv=$('c'),R=new T.WebGLRenderer({canvas:cv,antialias:true});R.shadowMap.en
 const cam=new T.PerspectiveCamera(55,1,.1,220);
 const PX=[[4,'chunky'],[3,'medium'],[2,'fine'],[1.5,'sharp'],[1,'off']];let pxi=4;
 function resize(){const p=PX[pxi][0],w=innerWidth,h=innerHeight;
-  R.setPixelRatio(p===1?Math.min(devicePixelRatio,2):1);R.setSize(Math.ceil(w/p),Math.ceil(h/p),false);if($('zm')&&zmi<0)$('zm').textContent='View: '+ZOOM[zoomPick()][0];
+  R.setPixelRatio(p===1?Math.min(devicePixelRatio,2):1);R.setSize(Math.ceil(w/p),Math.ceil(h/p),false);if($('zm')&&zmi<0)$('zm').textContent='Zoom: '+ZOOM[zoomPick()][0];
   cam.aspect=w/h;cam.updateProjectionMatrix();checkRot();}
 addEventListener('resize',resize);
 const lateResize=()=>{resize();setTimeout(resize,250);setTimeout(resize,700);};
@@ -159,8 +159,8 @@ addEventListener('orientationchange',lateResize);if(window.visualViewport)visual
 try{new ResizeObserver(()=>resize()).observe(document.documentElement);}catch(e){}
 const ZOOM=[['close',14,8],['medium',19,11],['far',26,15]];let zmi=-1;
 const zoomPick=()=>zmi>=0?zmi:(Math.min(innerWidth,innerHeight)<520?0:1);
-$('zm').onclick=e=>{zmi=(zoomPick()+1)%ZOOM.length;e.target.textContent='View: '+ZOOM[zmi][0];};
-$('zm').textContent='View: '+ZOOM[zoomPick()][0];
+$('zm').onclick=e=>{zmi=(zoomPick()+1)%ZOOM.length;e.target.textContent='Zoom: '+ZOOM[zmi][0];};
+$('zm').textContent='Zoom: '+ZOOM[zoomPick()][0];
 $('px').textContent='Pixels: '+PX[pxi][1];$('px').onclick=e=>{pxi=(pxi+1)%PX.length;e.target.textContent='Pixels: '+PX[pxi][1];resize();};
 $('mn').onclick=()=>$('tr').classList.toggle('open');
 $('fs').onclick=async()=>{const d=document.documentElement,req=d.requestFullscreen||d.webkitRequestFullscreen;let ok=false;
@@ -1236,7 +1236,7 @@ function setMood(m){const o=MOODS[m];S.background.setHex(o.bg);S.fog.color.setHe
 /* ---------- game state ---------- */
 /* the Captain's shots: glowing blue bolts you can see in the dark */
 function bolt(){const m=new T.Mesh(trG,trM),g=new T.Mesh(trGlowG,trGlowM),h=new T.Mesh(trHaloG,trHaloM);g.renderOrder=h.renderOrder=5;m.add(g,h);return m;}
-const VERSION='1.13';
+const VERSION='1.14';
 const bullets=[],ebullets=[],trM=new T.MeshBasicMaterial({color:0xd8f8ff,fog:false}),trG=new T.CylinderGeometry(.14,.14,1.8,8).rotateX(PI/2),trGlowG=new T.SphereGeometry(.5,12,8).scale(1,1,2.6),trGlowM=new T.MeshBasicMaterial({color:0x1e90ff,transparent:true,opacity:.7,blending:T.AdditiveBlending,depthWrite:false,fog:false}),trHaloG=new T.SphereGeometry(.95,12,8).scale(1,1,2.2),trHaloM=new T.MeshBasicMaterial({color:0x0a50ff,transparent:true,opacity:.28,blending:T.AdditiveBlending,depthWrite:false,fog:false}),ebM=M(0xff4030,0xc01800),ebG=sph(.26,6);
 const waterM=new T.MeshPhongMaterial({color:0x5ec8ff,emissive:0x1a6090,shininess:80});
 let hp=100,vy=0,face=PI,ph=0,amt=0,time=0,score=0,cool=0,aimT=0,flashT=0,inv=0,alive=true,ammo=40,roll=0,rollCD=0,rollDx=0,rollDz=0,atk=null,dive=false,diveDx=0,diveDz=0,
@@ -2193,8 +2193,8 @@ function makeViewModel(){const g=new T.Group(),mm=(geo,c,x,y,z,em)=>{const m=new
   g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.renderOrder=10;}});g.rotation.set(.04,.06,0);g.scale.setScalar(.72);return g;}
 $('ver').textContent='Version '+VERSION;$('ver2').textContent='Version '+VERSION;
 let autoFire=true;document.body.classList.toggle('autofire',coarse);$('afb').onclick=()=>{autoFire=!autoFire;$('afb').textContent='Auto-fire: '+(autoFire?'on':'off');document.body.classList.toggle('autofire',coarse&&autoFire);};
-let fpMode=false,fpPitch=0,vm=null;$('fpb').onclick=e=>{setFP(!fpMode);};
-function setFP(on){fpMode=on;document.body.classList.toggle('fp',on);$('fpb').textContent='View: '+(on?'first person':'top-down');cam.fov=on?72:55;cam.updateProjectionMatrix();if(vm)vm.visible=on;if(!on){hero.visible=true;}fpPitch=0;banner(on?'First person':'Top-down view',900);}
+let fpMode=false,fpPitch=0,vm=null;$('fpb').onclick=e=>{setFP(!fpMode);};$('fpq').onclick=e=>{e.stopPropagation();if(!cut&&!titleOn)setFP(!fpMode);};
+function setFP(on){fpMode=on;document.body.classList.toggle('fp',on);$('fpb').textContent='First person: '+(on?'on':'off');$('fpq').classList.toggle('on',on);cam.fov=on?72:55;cam.updateProjectionMatrix();if(vm)vm.visible=on;if(!on){hero.visible=true;}fpPitch=0;banner(on?'First person':'Top-down view',900);}
 let subsOn=false;document.body.classList.add('nosubs');$('subs').onclick=e=>{subsOn=!subsOn;document.body.classList.toggle('nosubs',!subsOn);e.target.textContent='Subtitles: '+(subsOn?'on':'off');};
 $('vox').onclick=e=>{voxOn=!voxOn;if(!voxOn)hush();e.target.textContent='Voices: '+(voxOn?'on':'off');};
 $('mus').onclick=e=>{setSound('mus',!musOn);e.target.textContent='Music: '+(musOn?'on':'off');};
