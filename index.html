@@ -117,6 +117,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#9b9282;font-family:"P
 <div id="pad"><button class="fb y" id="bY">Y<i>Slam</i></button><button class="fb x" id="bX">X<i>Hit</i></button><button class="fb b" id="bB">B<i>Roll</i></button><button class="fb a" id="bA">A<i>Jump</i></button></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 {const T=THREE,PI=Math.PI,$=id=>document.getElementById(id);
 const S=new T.Scene();S.background=new T.Color(0x9b9282);S.fog=new T.Fog(0x9b9282,45,110);
@@ -239,6 +240,51 @@ function pop(x,y,z,txt,col){v3.set(x,y,z).project(cam);const e=document.createEl
 
 function streetPoint(minD=0,maxD=999){const P=hero.position;for(let i=0;i<80;i++){const c=pick(SL),t=(Math.random()-.5)*2*LIM,o=(Math.random()-.5)*6;
   const x=Math.random()<.5?c+o:t,z=x===t?c+o:t;const d=Math.hypot(x-P.x,z-P.z);if(d>=minD&&d<=maxD&&Math.hypot(x,z)<RAD-8)return[x,z];}return[0,LIM];}
+
+/* ---------- the rigged Captain from Mixamo: loaded from captain.json, replaces the shape-built body ---------- */
+let rig=null;
+async function loadCaptain(){try{if(!T.GLTFLoader)return false;const J=await fetch('captain.json').then(r=>{if(!r.ok)throw 0;return r.json();});
+  const buf=Uint8Array.from(atob(J.glb),c=>c.charCodeAt(0)).buffer;
+  const gl=await new Promise((res,rej)=>new T.GLTFLoader().parse(buf,'',res,rej));
+  const model=gl.scene;model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;
+      const m=o.material;if(m){if(m.map)m.map.encoding=T.LinearEncoding;m.metalness=0;m.roughness=.85;m.transparent=false;m.opacity=1;m.alphaTest=0;m.alphaMap=null;m.depthWrite=true;m.side=T.FrontSide;m.needsUpdate=true;}}});
+  /* keep animations in place: strip the hips' sideways travel */
+  const clips={};for(const c of gl.animations){for(const t of c.tracks)if(/Hips\.position$/.test(t.name)){const v=t.values;for(let i=3;i<v.length;i+=3){v[i]=v[0];v[i+2]=v[2];}}clips[c.name]=c;}
+  const mixer=new T.AnimationMixer(model),acts={};for(const n in clips){acts[n]=mixer.clipAction(clips[n]);}
+  for(const n of['die','getup','jump','slam','flykick','roll','jab','cross','kick','hit']){if(acts[n]){acts[n].setLoop(T.LoopOnce);acts[n].clampWhenFinished=true;}}
+  hero.add(model);acts.idle.play();mixer.update(0);hero.updateMatrixWorld(true);
+  /* size him from his skeleton (head top to toes) so he stands about as tall as before */
+  {const v=new T.Vector3(),ys=[];let top=null;model.traverse(o=>{if(o.isBone){o.getWorldPosition(v);ys.push(v.y);if(/HeadTop_End|Head$/.test(o.name))top=Math.max(top??-1e9,v.y);}});
+    const lo=Math.min(...ys),hi=top??Math.max(...ys),k=4.4/((hi-lo)||1);model.scale.multiplyScalar(k);hero.updateMatrixWorld(true);
+    const ys2=[];model.traverse(o=>{if(o.isBone){o.getWorldPosition(v);ys2.push(v.y);}});model.position.y+=hero.position.y-Math.min(...ys2)+.05;}
+  bod.visible=false;legL.visible=false;legR.visible=false;
+  const hand=model.getObjectByName('mixamorigRightHand');
+  if(hand){/* fit the blaster in his hand using the aiming pose: barrel points where he faces, scope up */
+    acts.aim.play();acts.aim.time=.5;mixer.update(0);hero.updateMatrixWorld(true);
+    const qh=new T.Quaternion(),ws=new T.Vector3();hand.getWorldQuaternion(qh);hand.getWorldScale(ws);
+    const qg=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3(1,0,0),new T.Vector3(0,0,-1),new T.Vector3(0,1,0)));
+    hand.add(gun);gun.quaternion.copy(qh.clone().invert().multiply(qg));gun.scale.setScalar(1.1/ws.x);
+    const off=new T.Vector3(0,-.05,.12).applyQuaternion(qh.clone().invert()).divideScalar(ws.x);gun.position.copy(off);
+    acts.aim.stop();acts.idle.play();mixer.update(0);}
+  rig={model,mixer,acts,cur:'idle',hurtT:0};return true;}catch(e){console.warn('captain model',e);return false;}}
+const GUNFIT={p:[0,.12,.05],r:[PI/2,0,0]};
+function rigPlay(name,fade=.15,ts=1){const a=rig.acts[name];if(!a)return;a.timeScale=ts;if(rig.cur===name)return;const prev=rig.acts[rig.cur];
+  a.reset();a.enabled=true;a.setEffectiveWeight(1);a.play();if(prev)prev.crossFadeTo(a,fade,false);rig.cur=name;}
+function rigDrive(name,f,portion){const a=rig.acts[name];if(!a)return;if(rig.cur!==name){rigPlay(name,.08,0);}a.paused=false;a.timeScale=0;a.time=Math.min(a.getClip().duration*.999,f*a.getClip().duration*portion);}
+function updateRig(dt,sp){if(!rig)return;const P=hero.position;rig.hurtT=Math.max(0,rig.hurtT-dt);
+  if(!alive){rigPlay('die',.2);}
+  else if(winT>=0)rigPlay('victory',.3);
+  else if(dlg)rigPlay('talk',.3);
+  else if(roll>0)rigDrive('roll',1-roll/.36,.85);
+  else if(atk){const f=Math.min(1,atk.t/atk.dur);rigDrive(atk.step===1?'jab':atk.step===2?'cross':'kick',f,atk.step===3?.6:.7);}
+  else if(slam)rigDrive('slam',Math.min(1,slam.t/.75),.75);
+  else if(dive)rigPlay('flykick',.1,1.6);
+  else if(P.y>0)rigPlay('jump',.1,1.6);
+  else if(rig.hurtT>0)rigPlay('hit',.08,1.8);
+  else if(aimT>0)rigPlay(sp>.1?'aimrun':'aim',.12,sp>.1?Math.max(.7,sp*1.2):1);
+  else if(sp>.1)rigPlay('run',.15,Math.max(.6,sp*1.15));
+  else rigPlay('idle',.25);
+  rig.mixer.update(dt);}
 
 /* ---------- Blender city kit: loaded from kit.json + kit.bin, falls back to simple shapes if missing ---------- */
 const KIT={};const kitMat=new T.MeshPhongMaterial({vertexColors:true,flatShading:true,shininess:0});
@@ -795,12 +841,12 @@ function useBike(){
   for(let i=0;i<12;i++){const k=['thug','thug','gunner','enforcer'][i%4],p=makeRat(k),[x,z]=streetPoint(16,36);p.g.position.set(x,0,z);rats.push(p);}refreshQuests();}
 function win(){winT=0;for(const p of rats)if(p.dead<0)p.dead=0;banner('Hover bike repaired!',3000);}
 function respawn(){$over.style.display='none';if(winT>=0){location.reload();return;}
-  if(finale===1){finale=0;}setHp(100);alive=true;hero.rotation.z=0;if(ammo<20)setAmmo(20);place(city,BIKE[0]-4,BIKE[1]+4);}
+  if(finale===1){finale=0;}setHp(100);alive=true;hero.rotation.z=0;if(rig){rig.cur=null;rigPlay('idle',0);}if(ammo<20)setAmmo(20);place(city,BIKE[0]-4,BIKE[1]+4);}
 $('again').onclick=respawn;
 function spawnEnemy(){const kinds=world===sewer?[['ant',.4],['thug',.32],['gunner',.18],['enforcer',.1]]:[['thug',.6],['gunner',.3],['enforcer',.1]];
   let r=Math.random(),kind=kinds[0][0];for(const[k,w]of kinds){if(r<w){kind=k;break;}r-=w;}
   const p=kind==='ant'?makeAnt():makeRat(kind),[x,z]=streetPoint(26,48);p.g.position.set(x,0,z);rats.push(p);}
-function hurt(d){if(inv>0||roll>0||!alive||winT>=0)return;play('hurt');setHp(hp-d);inv=.6;shake=Math.max(shake,.35);$hurt.style.opacity=1;setTimeout(()=>$hurt.style.opacity=0,120);
+function hurt(d){if(inv>0||roll>0||!alive||winT>=0)return;if(rig)rig.hurtT=.35;play('hurt');setHp(hp-d);inv=.6;shake=Math.max(shake,.35);$hurt.style.opacity=1;setTimeout(()=>$hurt.style.opacity=0,120);
   if(hp<=0){alive=false;atk=null;slam=null;$('otitle').textContent='Captain down!';$('omsg').textContent='You keep your parts and progress.';$('again').textContent='Get back up';
     $('fsc').textContent=score;setTimeout(()=>$over.style.display='grid',900);}}
 /* loot: water (Ellay's money), canned food, medkits, blaster cartridges */
@@ -1055,7 +1101,7 @@ function step(){
   if(dive){bod.rotation.x=1;legL.rotation.x=legR.rotation.x=-1.3;armL.sh.rotation.z=-1;armR.sh.rotation.z=1;}
   if(slam){armL.sh.rotation.set(-2.9,0,-.3);armR.sh.rotation.set(-2.9,0,.3);armL.el.rotation.x=armR.el.rotation.x=-.3;if(slam.fell)bod.rotation.x=.7;}
   if(winT>=0){legL.rotation.x=legR.rotation.x=-1.2;legL.rotation.z=-.5;legR.rotation.z=.5;armL.sh.rotation.set(-1.2,0,0);armR.sh.rotation.set(-1.2,0,0);}
-  if(!alive)hero.rotation.z+=(-PI/2-hero.rotation.z)*Math.min(1,dt*6);
+  if(!alive&&!rig)hero.rotation.z+=(-PI/2-hero.rotation.z)*Math.min(1,dt*6);
   hero.visible=!(inv>0&&roll<=0&&alive&&winT<0&&Math.floor(time*20)%2);
 
   /* people you can talk to: idle, turn to face the Captain */
@@ -1135,10 +1181,10 @@ function step(){
   for(const b of buildings){const fade=b.z-b.hd<P.z+18&&b.z+b.hd>P.z-2&&Math.abs(b.x-P.x)<b.hw+6;
     b.op+=((fade?.22:1)-b.op)*Math.min(1,dt*8);b.mats[0].opacity=b.mats[1].opacity=b.op;}
   sun.position.set(P.x+14,40,P.z+10);sun.target.position.copy(P);lamp.position.set(P.x,7,P.z);
-  drawMap();scan(dt);updateFollower(dt);if(world===city&&Math.floor(time*2)!==Math.floor((time-dt)*2))$lv.textContent=areaName();
+  updateRig(dt,Math.hypot(mx,mz));drawMap();scan(dt);updateFollower(dt);if(world===city&&Math.floor(time*2)!==Math.floor((time-dt)*2))$lv.textContent=areaName();
   R.render(S,cam);requestAnimationFrame(step);}
 $('go').textContent='Loading city...';$('go').disabled=true;titleOn=true;resize();
-loadKit().then(()=>{buildSewer();buildCity();buildRooms();setHp(100);setAmmo(40);place(city,0,4);resize();$('go').textContent='Start';$('go').disabled=false;kitReady=true;step();});
+Promise.all([loadKit(),loadCaptain()]).then(()=>{buildSewer();buildCity();buildRooms();setHp(100);setAmmo(40);place(city,0,4);resize();$('go').textContent='Start';$('go').disabled=false;kitReady=true;step();});
 let kitReady=false;
 function startGame(){if(!titleOn||!kitReady)return;audioInit();titleOn=false;titleGrace=.35;gprev[0]=true;$('title').style.display='none';clk.getDelta();banner('Your hover bike is missing 2 parts.\nFind Socrates at The Rusty Perch. He can track them.',3600);}
 addEventListener('pointerdown',()=>{audioInit();});addEventListener('keydown',()=>{audioInit();if(titleOn)startGame();});
