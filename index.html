@@ -122,7 +122,7 @@ body.autofire:not(.flying) #bRT,body.autofire:not(.flying):not(.fp) #aim{display
 <div id="hurt"></div><div id="radfx"></div>
 <div id="boss" style="display:none;position:fixed;left:50%;top:46px;transform:translateX(-50%);width:min(60vw,420px);z-index:5;text-align:center;font-size:10px;color:#ffb060;text-shadow:2px 2px 0 #000"><span id="bossn">GIANT ANT</span><div style="height:10px;border:2px solid #14110c;background:#2a1a10;margin-top:3px"><div id="bossb" style="height:100%;width:100%;background:linear-gradient(#ff8a30,#c83010)"></div></div></div>
 <div class="hud" id="tl"><span class="hx">Captain Cockatoo</span><div id="hpw"><div id="hp"></div></div>Ammo <span id="am">40</span> <span id="wpn"></span> · Parts <span id="pt">0</span>/2<span class="hx"><br>Water <span id="wt">0</span> · Score <span id="sc">0</span></span><br><span id="radl">Radiation</span><div id="radw"><div id="radb"></div></div><span id="weak" style="display:none;color:#b8ff5a">Weakened by gas</span><span id="cure" class="hx" style="display:none;font-size:.85em"></span><span class="hx">Scanner <span id="sig">&#9601;&#9601;&#9601;&#9601;</span><br><span id="lv">Downtown Ellay</span></span></div>
-<div class="hud" id="tr"><div style="display:flex;gap:6px"><button class="btn" id="pz" aria-label="Pause">&#10074;&#10074;</button><button class="btn" id="mn" aria-label="Menu">&#9776;</button></div><div id="menu"><button class="btn" id="fs">Full screen</button><button class="btn" id="zm">View</button><button class="btn" id="snd">Sound: on</button><button class="btn" id="mus">Music: on</button><button class="btn" id="vox">Voices: on</button><button class="btn" id="subs">Subtitles: off</button><button class="btn" id="fpb">View: top-down</button><button class="btn" id="afb">Auto-fire: on</button><button class="btn" id="px">Pixels</button></div></div>
+<div class="hud" id="tr"><div style="display:flex;gap:6px"><button class="btn" id="pz" aria-label="Pause">&#10074;&#10074;</button><button class="btn" id="mn" aria-label="Menu">&#9776;</button></div><div id="menu"><button class="btn" id="fs">Full screen</button><button class="btn" id="zm">View</button><button class="btn" id="snd">Sound: on</button><button class="btn" id="mus">Music: on</button><button class="btn" id="vox">Voices: on</button><button class="btn" id="subs">Subtitles: off</button><button class="btn" id="fpb">View: top-down</button><button class="btn" id="afb">Auto-fire: on</button><button class="btn" id="px">Pixels</button><div id="ver2" style="font-size:8px;opacity:.6;text-align:center;padding:4px"></div></div></div>
 <div id="quests"></div>
 <canvas id="mm" width="150" height="150"></canvas>
 <div id="prompt"><kbd id="pk">A</kbd><span id="pl"></span></div>
@@ -134,7 +134,7 @@ body.autofire:not(.flying) #bRT,body.autofire:not(.flying):not(.fp) #aim{display
 <div id="fade"></div>
 <div id="cut"><div class="lb lbt"><div id="cap"><b id="capn"></b><span id="capt"></span></div></div><div class="lb lbb"></div><button class="btn" id="skip">Skip &#9656;</button><div id="fhud"><div id="fhor"><i></i><b></b><b></b></div><div id="fx"></div><div id="fhdg">N</div><div id="falt">ALT 000</div><div id="fspd">SPD 000</div><div id="fwarn">FLAK</div><div id="fkills">GOONS 0</div></div><div id="comm"><div id="commn">SOCRATES</div><div id="commv"></div><div id="commsig">&#9679; LIVE</div></div><div id="flyhint">Left stick or Left/Right: turn. Right stick or Up/Down: climb and dive. FIRE bar, Space or RT: cannons. Shift or LT: boost.</div><button id="ffire">FIRE</button></div>
 <div id="bub"></div>
-<div id="title"><div><img id="tart" src="title.jpg" alt="Captain Cockatoo and his Feathered Freedom Fighters"><p>The City of Ellay</p><button class="btn" id="go">Start</button><small>Click, tap or press any key. Sound on.</small></div></div>
+<div id="title"><div><img id="tart" src="title.jpg" alt="Captain Cockatoo and his Feathered Freedom Fighters"><p>The City of Ellay</p><button class="btn" id="go">Start</button><small>Click, tap or press any key. Sound on.</small><small id="ver" style="display:block;opacity:.6;margin-top:6px"></small></div></div>
 <div id="pause"><div>Paused<br><small style="font-size:9px">Start / Esc / P to resume</small><br><button class="btn" id="resume">Resume</button></div></div>
 <div id="rot"><div><b>&#128241;</b>Turn your phone sideways<br>to see more of the city<br><br><button class="btn" id="rotok">Play anyway</button></div></div>
 <div id="lz"></div><div id="joy" class="stick"><span>Move</span><div class="kn"></div></div>
@@ -1234,7 +1234,10 @@ function setMood(m){const o=MOODS[m];S.background.setHex(o.bg);S.fog.color.setHe
   hemi.color.setHex(o.hemi[0]);hemi.groundColor.setHex(o.hemi[1]);hemi.intensity=o.hemi[2]*(coarse&&o.flash?2:1);sun.color.setHex(o.sun[0]);sun.intensity=o.sun[1];lamp.intensity=o.lamp;flashOn=!!o.flash;torch.intensity=flashOn?12:0;socLamp.intensity=flashOn?1.5:0;tbeam.visible=flashOn;sun.castShadow=!flashOn;setMusic(m);curMood=m;muffle(m);}
 
 /* ---------- game state ---------- */
-const bullets=[],ebullets=[],trM=M(0xfff060,0xffc020),trG=box(.16,.16,1.1),ebM=M(0xff4030,0xc01800),ebG=sph(.26,6);
+/* the Captain's shots: glowing blue bolts you can see in the dark */
+function bolt(){const m=new T.Mesh(trG,trM),g=new T.Mesh(trGlowG,trGlowM),h=new T.Mesh(trHaloG,trHaloM);g.renderOrder=h.renderOrder=5;m.add(g,h);return m;}
+const VERSION='1.13';
+const bullets=[],ebullets=[],trM=new T.MeshBasicMaterial({color:0xd8f8ff,fog:false}),trG=new T.CylinderGeometry(.14,.14,1.8,8).rotateX(PI/2),trGlowG=new T.SphereGeometry(.5,12,8).scale(1,1,2.6),trGlowM=new T.MeshBasicMaterial({color:0x1e90ff,transparent:true,opacity:.7,blending:T.AdditiveBlending,depthWrite:false,fog:false}),trHaloG=new T.SphereGeometry(.95,12,8).scale(1,1,2.2),trHaloM=new T.MeshBasicMaterial({color:0x0a50ff,transparent:true,opacity:.28,blending:T.AdditiveBlending,depthWrite:false,fog:false}),ebM=M(0xff4030,0xc01800),ebG=sph(.26,6);
 const waterM=new T.MeshPhongMaterial({color:0x5ec8ff,emissive:0x1a6090,shininess:80});
 let hp=100,vy=0,face=PI,ph=0,amt=0,time=0,score=0,cool=0,aimT=0,flashT=0,inv=0,alive=true,ammo=40,roll=0,rollCD=0,rollDx=0,rollDz=0,atk=null,dive=false,diveDx=0,diveDz=0,
   slam=null,slamCD=0,combo=0,comboT=0,stopT=0,shake=0,noAmmoT=0,parts=new Set(),spawnT=0,busy=false,winT=-1,steamT=0,finale=0,fireCool=.13,meleeBonus=0,weak=0,dlg=null,lastOut=null,curInter=null;
@@ -1429,7 +1432,7 @@ const WEAPONS={spread:{name:'Spread Shotgun',col:'#ff8a4a',ammo:30,cool:.42},bou
 let wpn=null;
 const LOOT={wpn:{label:'',col:'#fff'},radaway:{label:'RadAway: radiation -60',col:'#ffd040'},water:{label:'+1 water',col:'#7fd8ff'},food:{label:'Canned beans +15',col:'#8fe04a'},medkit:{label:'Medkit +40',col:'#8fe04a'},ammo:{label:'Cartridges +12',col:'#ffb24a'}};
 function fireSpecial(a){const P=hero.position,W=WEAPONS[wpn.k];cool=W.cool;flashT=.05;
-  const shot=(ang,spd,extra)=>{const dx=Math.sin(ang),dz=Math.cos(ang),m=new T.Mesh(trG,extra&&extra.mat||trM);m.position.set(P.x+dx*3.1,P.y+2.6,P.z+dz*3.1);m.rotation.y=ang;if(extra&&extra.sc)m.scale.setScalar(extra.sc);S.add(m);bullets.push(Object.assign({m,vx:dx*spd,vz:dz*spd,t:0},extra||{}));};
+  const shot=(ang,spd,extra)=>{const dx=Math.sin(ang),dz=Math.cos(ang),m=extra&&extra.mat?new T.Mesh(trG,extra.mat):bolt();m.position.set(P.x+dx*3.1,P.y+2.6,P.z+dz*3.1);m.rotation.y=ang;if(extra&&extra.sc)m.scale.setScalar(extra.sc);S.add(m);bullets.push(Object.assign({m,vx:dx*spd,vz:dz*spd,t:0},extra||{}));};
   if(wpn.k==='spread'){for(const o of[-.32,-.16,0,.16,.32])shot(a+o,40,{dmg:1,life:.5});play('shoot');thump(110,40,.25,.9);shake=Math.max(shake,.25);}
   else if(wpn.k==='bounce'){shot(a,34,{dmg:1,bounce:3,mat:seedM,sc:1.6,life:2});play('shoot');}
   else if(wpn.k==='flame'){const dx=Math.sin(a),dz=Math.cos(a);for(let i=0;i<2;i++)smoke(P.x+dx*(3+i*2)+(Math.random()-.5),2.2,P.z+dz*(3+i*2)+(Math.random()-.5),0xff8a20,2.2,.35,1,6,true);
@@ -1798,7 +1801,7 @@ function step(){
     if(manual)aimA=Math.atan2(rx,rz);else if(runFire&&!rt){aimA=fpMode?face:Math.atan2(mx,mz);let bd=.42;for(const p of rats)if(p.dead<0){const q=p.g.position,d=Math.hypot(q.x-P.x,q.z-P.z),a=Math.atan2(q.x-P.x,q.z-P.z),o=Math.abs(ang(a-aimA));if(d<32&&o<bd){bd=o;aimA=a;}}}else if(fpMode){let best=null,bd=.3;for(const p of rats)if(p.dead<0){const q=p.g.position,a=Math.abs(ang(Math.atan2(q.x-P.x,q.z-P.z)-face));if(a<bd&&Math.hypot(q.x-P.x,q.z-P.z)<45){bd=a;best=p;}}aimA=best?Math.atan2(best.g.position.x-P.x,best.g.position.z-P.z):face;}else{const t=nearestRat(26);aimA=t?Math.atan2(t.g.position.x-P.x,t.g.position.z-P.z):face;}}
   if(aimA!==null){if(!fpMode)face=aimA;aimT=.45;
     if(cool<=0&&wpn){fireSpecial(aimA);}
-    else if(cool<=0){if(ammo>0){cool=fireCool;setAmmo(ammo-1);flashT=.05;const dx=Math.sin(aimA),dz=Math.cos(aimA),m=new T.Mesh(trG,trM);
+    else if(cool<=0){if(ammo>0){cool=fireCool;setAmmo(ammo-1);flashT=.05;const dx=Math.sin(aimA),dz=Math.cos(aimA),m=bolt();
         m.position.set(P.x+dx*(fpMode?1.2:3.1),P.y+(fpMode?3.3:2.6),P.z+dz*(fpMode?1.2:3.1));m.rotation.y=aimA;S.add(m);const tgt=nearestRat(30);bullets.push({m,vx:dx*46,vz:dz*46,vy:fpMode?Math.sin(fpPitch)*46-(fpPitch===0?3:0):tgt&&Math.abs(tgt.g.position.y-P.y)>3?(tgt.g.position.y-P.y)/(Math.hypot(tgt.g.position.x-P.x,tgt.g.position.z-P.z)/46):0,t:0});play('shoot');
         for(const p of peds)if(p.wp&&Math.hypot(p.wp.x-P.x,p.wp.z-P.z)<18)p.panic=Math.max(p.panic,3);}
       else{cool=.35;play('empty');if(noAmmoT<=0){noAmmoT=2;pop(P.x,5,P.z,'No ammo! Use X','#ff8a4a');}}}}
@@ -2188,6 +2191,7 @@ function makeViewModel(){const g=new T.Group(),mm=(geo,c,x,y,z,em)=>{const m=new
   const la=mm(new T.CylinderGeometry(.08,.09,.5,10),FE,-.3,-.25,0);la.rotation.set(1.1,0,-.6);
   const tip=new T.Mesh(new T.SphereGeometry(.09,8,6),new T.MeshBasicMaterial({color:0xffe080,transparent:true,opacity:.9}));tip.position.set(0,.02,-.62);g.add(tip);g.userData.tip=tip;
   g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.renderOrder=10;}});g.rotation.set(.04,.06,0);g.scale.setScalar(.72);return g;}
+$('ver').textContent='Version '+VERSION;$('ver2').textContent='Version '+VERSION;
 let autoFire=true;document.body.classList.toggle('autofire',coarse);$('afb').onclick=()=>{autoFire=!autoFire;$('afb').textContent='Auto-fire: '+(autoFire?'on':'off');document.body.classList.toggle('autofire',coarse&&autoFire);};
 let fpMode=false,fpPitch=0,vm=null;$('fpb').onclick=e=>{setFP(!fpMode);};
 function setFP(on){fpMode=on;document.body.classList.toggle('fp',on);$('fpb').textContent='View: '+(on?'first person':'top-down');cam.fov=on?72:55;cam.updateProjectionMatrix();if(vm)vm.visible=on;if(!on){hero.visible=true;}fpPitch=0;banner(on?'First person':'Top-down view',900);}
