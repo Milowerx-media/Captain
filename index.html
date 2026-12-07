@@ -42,9 +42,9 @@ body.nosubs #bub,body.nosubs #cap,body.nosubs #dt{display:none!important}body.no
 #dlg{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,70vw);display:none;background:rgba(20,16,12,.94);border:3px solid #fff;box-shadow:4px 4px 0 #0e0c08;padding:12px 14px;z-index:5;cursor:pointer}
 #ch{display:grid;gap:6px;margin:6px 0}#ch button{font:inherit;font-size:9px;text-align:left;color:#fff;background:#2c3a44;border:2px solid #8a8a8a;padding:8px 10px;cursor:pointer}#ch button.on{border-color:#ffe066;background:#3a4a24;color:#ffe066}
 #dlg b{font-size:11px;font-weight:400}#dlg p{margin:8px 0;font-size:10px;line-height:1.9}#dlg small{display:block;text-align:right;font-size:8px;opacity:.8}
-#title{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,rgba(60,50,30,.75),rgba(10,8,6,.94));z-index:8;text-align:center;line-height:1.8;padding:20px}
+#title{position:fixed;inset:0;height:100%;height:100dvh;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,rgba(60,50,30,.75),rgba(10,8,6,.94));z-index:8;text-align:center;line-height:1.8;padding:20px}
 #title b{display:block;font-size:clamp(22px,6vw,48px);line-height:1.15;font-weight:400;background:linear-gradient(#ffe84a 20%,#ff7a1a 60%,#e8201a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(3px 3px 0 #2a0a0a) drop-shadow(-1px -1px 0 #2a0a0a)}#title em{display:inline-block;font-style:normal;font-size:clamp(9px,1.6vw,13px);color:#ffe84a;background:#1a3aa0;border:3px solid #fff;padding:8px 12px;margin:10px 0 18px;transform:skewX(-8deg)}
-#tart{display:block;max-width:min(92vw,820px);max-height:64vh;margin:0 auto 10px;border:3px solid #14110c;box-shadow:0 0 0 2px #ffd23a,0 10px 40px rgba(0,0,0,.6);border-radius:6px}#title p{margin:0 0 12px;font-size:12px}#title small{display:block;margin-top:14px;font-size:8px;opacity:.75}#title .btn{font-size:14px;padding:12px 26px}
+#tart{display:block;max-width:min(86vw,760px);max-height:min(52vh,52dvh);width:auto;height:auto;object-fit:contain;margin:0 auto 10px;border:3px solid #14110c;box-shadow:0 0 0 2px #ffd23a,0 10px 40px rgba(0,0,0,.6);border-radius:6px}#title p{margin:0 0 10px;font-size:12px}body.titling #joy,body.titling #aim,body.titling #pad,body.titling #bRT,body.titling #keys,body.titling #tl,body.titling #tr,body.titling #quests{display:none!important}#title small{display:block;margin-top:14px;font-size:8px;opacity:.75}#title .btn{font-size:14px;padding:12px 26px}
 #bub{position:fixed;transform:translate(-50%,-100%);background:#fff6d8;color:#14110c;font-size:8px;line-height:1.6;padding:6px 8px;border:2px solid #14110c;box-shadow:2px 2px 0 #14110c;max-width:220px;text-align:center;pointer-events:none;display:none;z-index:3}
 #bub:after{content:'';position:absolute;left:50%;bottom:-8px;margin-left:-6px;border:6px solid transparent;border-top-color:#14110c;border-bottom:0}
 #cut{display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:6;pointer-events:none}#cut .lb{position:absolute;left:0;right:0;height:13vh;background:#000}#cut .lbt{top:0;display:grid;place-items:center}#cut .lbb{top:auto;bottom:0}body.flying #cut .lbb,body.flying #cut .lbt{display:none}body.flying #skip{top:10px}body.flying #fhdg{top:10px}body.flying #flyhint{top:44px}
@@ -112,7 +112,7 @@ body.cutting #tl,body.cutting #tr,body.cutting #mm,body.cutting #quests,body.cut
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body class="titling">
 <canvas id="c"></canvas>
 <div id="hurt"></div><div id="radfx"></div>
 <div id="boss" style="display:none;position:fixed;left:50%;top:46px;transform:translateX(-50%);width:min(60vw,420px);z-index:5;text-align:center;font-size:10px;color:#ffb060;text-shadow:2px 2px 0 #000"><span id="bossn">GIANT ANT</span><div style="height:10px;border:2px solid #14110c;background:#2a1a10;margin-top:3px"><div id="bossb" style="height:100%;width:100%;background:linear-gradient(#ff8a30,#c83010)"></div></div></div>
@@ -1956,7 +1956,7 @@ function step(){
 $('go').textContent='Loading city...';$('go').disabled=true;titleOn=true;resize();
 Promise.all([loadKit(),loadCaptain()]).then(()=>{buildSewer();buildCity();buildRooms();scaleAll();placeRelics();placeFireEscapes();setHp(100);setAmmo(40);place(city,0,8);resize();$('go').textContent='Start';$('go').disabled=false;kitReady=true;step();});
 let kitReady=false;
-function startGame(){if(!titleOn||!kitReady)return;audioInit();titleOn=false;titleGrace=.35;gprev[0]=true;$('title').style.display='none';clk.getDelta();startIntro();}
+function startGame(){if(!titleOn||!kitReady)return;audioInit();titleOn=false;document.body.classList.remove('titling');titleGrace=.35;gprev[0]=true;$('title').style.display='none';clk.getDelta();startIntro();}
 /* ---------- opening cut scene: night patrol, Slooby's call, shot down over Ellay ---------- */
 let cut=null;
 const INTRO=[[.6,'Narrator','#c8c0a8','Ellay, 3615. Above the smog, the Feathered Freedom Fighters patrol the night.',4.2],
