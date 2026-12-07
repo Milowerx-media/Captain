@@ -35,6 +35,40 @@ Lines marked *(on screen it changes)* are spoken in a general way, because the t
 | socrates_16 | This way, Captain. Follow the beam. *(one of three random tracking lines)* |
 | socrates_17 | Signal's getting stronger. Keep moving. |
 | socrates_18 | Stay sharp. It's out there, and so are the rats. |
+| socrates_19 | That's both. Take me home, my tea's getting cold. |
+| socrates_20 | Both parts. Now let's get out before Ratini notices. |
+| socrates_h1 | Back to back, Captain! They glow when they're angry! |
+| socrates_h2 | Aim for the ones breathing that green muck! |
+| socrates_h3 | Forty rats. In my day we called that a light breakfast. |
+| socrates_h4 | Quit gawking and fix that bike before more show up. |
+| socrates_end | Not so fast! I'm an old bird! |
+
+### Socrates grumbles (he says these while you explore)
+| File | Line |
+|---|---|
+| socrates_g01 | Back in my day, a rat knew his place. Under a rock. Quietly. |
+| socrates_g02 | When I was your age we walked to the water line. Uphill. Both ways. On one leg. |
+| socrates_g03 | In the old army we didn't have scanners. We had a nose and a bad feeling. |
+| socrates_g04 | The Old Ones built all of this, you know. Towers, wires, machines that hum. Then they just stopped. |
+| socrates_g05 | Nobody's seen an Old One in hundreds of years. Tall, no feathers, no fur. Called themselves humans. Sounds made up, doesn't it? |
+| socrates_g06 | Every lamp post in this city is Old One tech. We use them as perches. They'd be appalled. |
+| socrates_g07 | My grandfather swore he found an Old One skull in the sewers. Flat face. No beak. Gave me nightmares for a year. |
+| socrates_g08 | Half this city runs on machines nobody understands. Including me. And I'm a genius. |
+| socrates_g09 | The Old Ones left us all this tech and not one instruction manual. Typical. |
+| socrates_g10 | Some say the Old Ones will come back someday. If they do, they owe us an explanation. |
+| socrates_g11 | Back in my day a cartridge cost one drop of water. One! Now Petra charges three and calls it a bargain. |
+| socrates_g12 | When I was a general, troops saluted. You just squawk. |
+| socrates_g13 | This eye sees in eleven colors. Ten of them are disappointing. |
+| socrates_g14 | Back in my day the smog was so thick you could chew it. Built character. |
+| socrates_g15 | Don't take advice from Betto. Last week he told me the early bird gets the worm hole. |
+| socrates_g16 | If Petra offers you her casserole, run. That's not a joke. That's a field order. |
+| socrates_g17 | In my day we fixed things with a wrench and a good grumble. Mostly the grumble. |
+| socrates_g18 | My knee says rain is coming. Problem is, I don't have a knee on that side. |
+| socrates_g19 | Ratini was a prizefighter once. Squeaky voice. Don't mention it unless you want a fight. |
+| socrates_g20 | Kids today. Hover bikes. We had legs. Well. Leg. |
+| socrates_g21 | Captain, if you tell me that pelican joke one more time, I'm walking home. |
+| socrates_g22 | My peg leg fires birdseed pellets. Not today. Today it's being moody. |
+| socrates_g23 | Back in my day, a giant ant was a bedtime story. Now they come up through the plumbing. |
 
 ## Betto
 | File | Line |
@@ -97,5 +131,13 @@ These only play if the file exists. Feel free to ad-lib.
 | rat_die_1 | A rat goes down | (squeak) |
 | rat_die_2 | A rat goes down | Aaagh! |
 | rat_die_3 | A rat goes down | Tell Ratini... |
-| socrates_fight_1 | Socrates punches a goon | Have some copper! |
-| socrates_fight_2 | Socrates punches a goon | Back in my day! |
+
+### Socrates fight quips
+| File | Line |
+|---|---|
+| socrates_fight_1 | Back in my day we called this a knuckle sandwich! |
+| socrates_fight_2 | Have some copper! |
+| socrates_fight_3 | Fetch! |
+| socrates_fight_4 | Hold still, I'm old! |
+| socrates_fight_5 | Zap. You're welcome. |
+| socrates_fight_6 | Ha! Still got it. |
