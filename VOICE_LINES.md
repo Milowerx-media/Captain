@@ -69,6 +69,10 @@ Lines marked *(on screen it changes)* are spoken in a general way, because the t
 | socrates_g21 | Captain, if you tell me that pelican joke one more time, I'm walking home. |
 | socrates_g22 | My peg leg fires birdseed pellets. Not today. Today it's being moody. |
 | socrates_g23 | Back in my day, a giant ant was a bedtime story. Now they come up through the plumbing. |
+| socrates_g24 | Betto once tried to karate chop a rain cloud. The cloud won. |
+| socrates_g25 | Petra's plans have more moving parts than my leg. Half of them are pigeons. |
+| socrates_g26 | Every gadget I build works perfectly. Half the time. The other half, it makes toast. |
+| socrates_g27 | You tell bad jokes, Captain. I want that on the record. Officially. |
 
 ## Betto
 | File | Line |
@@ -114,16 +118,10 @@ These only play if the file exists. Feel free to ad-lib.
 
 | File | When | Suggested line |
 |---|---|---|
-| captain_swarm_1 | A swarm arrives | Here they come! |
-| captain_swarm_2 | A swarm arrives | That's a lot of rats. |
-| captain_boom_1 | A car blows up several goons | Now that's a fireworks show! |
-| captain_boom_2 | A car blows up several goons | Feathered Freedom! |
 | captain_hurt_1 | Takes a hit | Oof! |
 | captain_hurt_2 | Takes a hit | Ow, my tail feathers! |
 | captain_hurt_3 | Takes a hit | (grunt) |
-| captain_lowhp_1 | Health low | I need water, fast. |
 | captain_rad_1 | (spare) Radiation high | I'm glowing. That can't be good. |
-| captain_part_1 | Picks up a bike part | Got it! One step closer. |
 | captain_win_1 | Bike repaired | Ellay, the Captain is back! |
 | rat_taunt_1 | Goons rush in | Get the bird! |
 | rat_taunt_2 | Goons rush in | Ratini wants him plucked! |
@@ -141,3 +139,57 @@ These only play if the file exists. Feel free to ad-lib.
 | socrates_fight_4 | Hold still, I'm old! |
 | socrates_fight_5 | Zap. You're welcome. |
 | socrates_fight_6 | Ha! Still got it. |
+
+## Opening cut scene
+| File | Who | Line |
+|---|---|---|
+| intro_01 | Narrator | Ellay, 3615. Above the smog, the Feathered Freedom Fighters patrol the night. |
+| intro_02 | Sgt. Slooby | Captain, Sgt. Slooby here. Ratini's gang is on the prowl tonight. Keep your eyes peeled. |
+| intro_03 | Captain Cockatoo | Copy that, Sarge. Off the record, as always. |
+| intro_04 | Socrates | Hrmph. In my day, patrol meant walking. In the rain. Uphill. |
+| intro_05 | Captain Cockatoo | I'm hit! |
+| intro_06 | Socrates | Captain! |
+| intro_07 | Captain Cockatoo | Socrates, get clear! Find me at The Rusty Perch! |
+| captain_02 | Captain Cockatoo | Ugh... Ratini's goons. They knocked the thruster and the power cell clean off my bike. |
+| captain_03 | Captain Cockatoo | Socrates will head for The Rusty Perch. That robot eye of his can track the parts. |
+
+## Petra, extra lines (one plays each visit)
+| File | Line |
+|---|---|
+| petra_f01 | Careful, Captain. I just did my nails. If you need something, point. |
+| petra_f02 | I had a plan to get you more ammo. Three pulleys, a trained pigeon and a trampoline. Or you could just buy some. |
+| petra_f03 | Did you notice my hair? Of course you did. Everyone notices my hair. |
+| petra_f04 | I baked you a casserole! It's resting. It moved a little earlier, that's normal. |
+| petra_f05 | The biggest battle worth fighting is when someone steals the chocolate. Remember that. |
+| petra_f06 | If one of those rats tears my costume, there won't be enough of him left to squeak. |
+| petra_f07 | You look tired, Captain. Heroic, but tired. Mostly heroic. |
+| petra_f08 | I'm brilliant and beautiful. It's a lot to carry, but I manage. |
+
+## Betto, extra lines (one plays each visit)
+| File | Line |
+|---|---|
+| betto_f01 | Best way to dodge fist is with head. Trust me. I have tested this many times. |
+| betto_f02 | Ancient proverb say: the early worm catches the bird. Or the other way. Is very deep. |
+| betto_f03 | A journey of a thousand miles begins with tripping over first step. I know this one personally. |
+| betto_f04 | Socrates says I should think before I kick. I kicked before he finished saying it. |
+| betto_f05 | Fall down seven times, stand up eight. I usually fall down nine. Still winning. |
+| betto_f06 | He who laughs last is slow to get joke. That is me. Wait. |
+| betto_f07 | Tai Kwon Duck teaches patience. Ka-Raatty teaches kicking. I skipped patience. |
+
+## Captain one-liners (bad puns included)
+| File | When | Line |
+|---|---|---|
+| captain_swarm_1 | swarm | Here comes the rat race! |
+| captain_swarm_2 | swarm | Looks like the whole gang came to roost. |
+| captain_swarm_3 | swarm | Time to ruffle some fur! |
+| captain_boom_1 | boom | Talk about a car-tastrophe! |
+| captain_boom_2 | boom | Hope that one was a rental. |
+| captain_boom_3 | boom | Now that's what I call a fender bender! |
+| captain_giant_1 | giant | Okay. That's a big bug. |
+| captain_giant_2 | giant | Somebody call an exterminator. A really big one. |
+| captain_giant_3 | giant | I'm gonna need a bigger shoe. |
+| captain_part_1 | part | Got it! I really am good, aren't I? |
+| captain_part_2 | part | One part closer. Nothing can stop me now! |
+| captain_lowhp_1 | lowhp | Note to self: dodge more. |
+| captain_lowhp_2 | lowhp | I could really go for a bowl of cereal right now. |
+| captain_horde_1 | horde | Forty rats? Bring it on! Actually, forty is a lot. |
