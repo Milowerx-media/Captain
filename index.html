@@ -33,6 +33,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;position:fixed;inset:0
 #pause{position:fixed;inset:0;display:none;place-items:center;background:rgba(10,8,6,.6);z-index:6;text-align:center;font-size:14px;line-height:2.2;text-shadow:2px 2px 0 #14110c}
 #quests{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-size:8px;line-height:1.9;text-shadow:2px 2px 0 #14110c;pointer-events:none;max-width:44vw;text-align:center}
 #quests b{color:#ffe066;font-weight:400}
+#talk{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);font-size:9px;padding:5px 10px;background:rgba(14,12,10,.75);border:2px solid rgba(255,255,255,.5);border-radius:6px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:5;white-space:nowrap}
 body.nosubs #bub,body.nosubs #cap,body.nosubs #dt{display:none!important}body.nosubs #dlg{width:auto;padding:8px 12px}body.nosubs #dlg:not(.choosing) #dh{display:inline-block;margin-left:10px}
 #quests .more{display:inline}@media (pointer:coarse){#quests .more{display:none}#quests{max-width:52vw}}
 #mm{position:fixed;right:max(14px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 52px);width:150px;height:150px;border:3px solid #fff;border-radius:50%;box-shadow:3px 3px 0 #0e0c08;background:#14110c;image-rendering:pixelated;pointer-events:none}
@@ -122,7 +123,7 @@ body.cutting #tl,body.cutting #tr,body.cutting #mm,body.cutting #quests,body.cut
 <div id="quests"></div>
 <canvas id="mm" width="150" height="150"></canvas>
 <div id="prompt"><kbd id="pk">A</kbd><span id="pl"></span></div>
-<div id="dlg"><b id="dn"></b><p id="dt"></p><div id="ch"></div><small id="dh">A / Space &#9654;</small></div>
+<div id="talk"></div><div id="dlg"><b id="dn"></b><p id="dt"></p><div id="ch"></div><small id="dh">A / Space &#9654;</small></div>
 <div id="combo"></div>
 <div id="keys"></div>
 <div id="banner"></div>
@@ -1293,7 +1294,11 @@ function enterRoom(id){const d=DOORS.find(o=>o.id===id),R=rooms[id];lastOut=d.ou
 function leaveRoom(){const o=lastOut;transition(()=>{place(city,o[0],o[1],0);});}
 function transition(fn){if(busy)return;busy=true;play('door');$fade.style.opacity=1;setTimeout(()=>{fn();$fade.style.opacity=0;setTimeout(()=>busy=false,400);},500);}
 /* dialogue */
-function say(name,col,lines,then,choices){dlg={name,col,lines,i:0,then,choices,sel:0,picking:false};showDlg();play('talk');}
+let talkQ=0;
+function say(name,col,lines,then,choices){
+  if(!subsOn&&!choices){const my=++talkQ;let i=0;const el=$('talk');const next=()=>{if(my!==talkQ&&i>0)return;if(i>=lines.length){el.style.opacity=0;then&&then();return;}
+      const t=lines[i++];el.innerHTML='&#128266; '+name;el.style.color=col;el.style.opacity=1;speak(t,name);setTimeout(next,Math.max(1700,t.length*64));};play('talk');next();return;}
+  dlg={name,col,lines,i:0,then,choices,sel:0,picking:false};showDlg();play('talk');}
 function showDlg(){$dlg.style.display='block';$dlg.classList.toggle('choosing',!!dlg.picking);$('dn').textContent=dlg.name;$('dn').style.color=dlg.col;$('dt').textContent=dlg.lines[dlg.i];if(!dlg.picking)speak(dlg.lines[dlg.i],dlg.name);
   const ch=$('ch');ch.innerHTML='';$('dh').style.display='block';
   if(dlg.picking){$('dh').style.display='none';dlg.choices.forEach(([lab],n)=>{const b=document.createElement('button');b.textContent=lab;if(n===dlg.sel)b.className='on';
