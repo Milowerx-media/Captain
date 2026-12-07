@@ -45,10 +45,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#9b9282;font-family:"P
 #tart{display:block;max-width:min(92vw,820px);max-height:64vh;margin:0 auto 10px;border:3px solid #14110c;box-shadow:0 0 0 2px #ffd23a,0 10px 40px rgba(0,0,0,.6);border-radius:6px}#title p{margin:0 0 12px;font-size:12px}#title small{display:block;margin-top:14px;font-size:8px;opacity:.75}#title .btn{font-size:14px;padding:12px 26px}
 #bub{position:fixed;transform:translate(-50%,-100%);background:#fff6d8;color:#14110c;font-size:8px;line-height:1.6;padding:6px 8px;border:2px solid #14110c;box-shadow:2px 2px 0 #14110c;max-width:220px;text-align:center;pointer-events:none;display:none;z-index:3}
 #bub:after{content:'';position:absolute;left:50%;bottom:-8px;margin-left:-6px;border:6px solid transparent;border-top-color:#14110c;border-bottom:0}
-#cut{display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:6;pointer-events:none}#cut .lb{position:absolute;left:0;right:0;height:13vh;background:#000}#cut .lbt{top:0}#cut .lbb{top:auto;bottom:0;display:grid;place-items:center}
+#cut{display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:6;pointer-events:none}#cut .lb{position:absolute;left:0;right:0;height:13vh;background:#000}#cut .lbt{top:0;display:grid;place-items:center}#cut .lbb{top:auto;bottom:0}body.flying #cut .lbb{display:none}body.flying #cut .lbt{height:11vh}
 #cap{max-width:min(90vw,900px);text-align:center;font-size:clamp(10px,1.7vw,15px);line-height:1.7;color:#f4ecd8;opacity:0;transition:opacity .3s}#capn{display:block;font-size:.8em;margin-bottom:2px}
-#flyhint{position:absolute;left:50%;top:calc(13vh + 14px);transform:translateX(-50%);font-size:clamp(9px,1.4vw,13px);color:#ffe066;text-shadow:2px 2px 0 #000;opacity:0;transition:opacity .4s;white-space:nowrap}
-#skip{position:absolute;right:12px;top:calc(13vh + 10px);pointer-events:auto;font-size:11px;padding:8px 14px}
+#flyhint{position:absolute;left:50%;top:calc(13vh + 40px);transform:translateX(-50%);font-size:clamp(9px,1.4vw,13px);color:#ffe066;text-shadow:2px 2px 0 #000;opacity:0;transition:opacity .4s;white-space:nowrap}
+#skip{position:absolute;right:12px;top:calc(13vh + 10px);z-index:2;pointer-events:auto;font-size:11px;padding:8px 14px}
 body.cutting #tl,body.cutting #tr,body.cutting #mm,body.cutting #quests,body.cutting #prompt,body.cutting #combo,body.cutting #keys,body.cutting:not(.flying) #joy,body.cutting #aim,body.cutting:not(.flying) #bRT,body.cutting #pad,body.cutting #bub,body.cutting #boss{display:none!important}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .5s;z-index:4}
 #rot{position:fixed;inset:0;display:none;place-items:center;background:rgba(10,8,6,.88);z-index:6;text-align:center;font-size:12px;line-height:2;padding:24px}
@@ -113,7 +113,7 @@ body.cutting #tl,body.cutting #tr,body.cutting #mm,body.cutting #quests,body.cut
 <div id="banner"></div>
 <div id="over"><div><b id="otitle">Captain down!</b><p id="omsg"></p>Score: <span id="fsc">0</span><br><button class="btn" id="again">Retry level</button></div></div>
 <div id="fade"></div>
-<div id="cut"><div class="lb lbt"></div><div class="lb lbb"><div id="cap"><b id="capn"></b><span id="capt"></span></div></div><button class="btn" id="skip">Skip &#9656;</button><div id="flyhint">Fly the hover bike: Left/Right turn, Up climbs, Down dives (arrows, WASD or left stick). Hold Space or A to boost. Dodge the flak!</div></div>
+<div id="cut"><div class="lb lbt"><div id="cap"><b id="capn"></b><span id="capt"></span></div></div><div class="lb lbb"></div><button class="btn" id="skip">Skip &#9656;</button><div id="flyhint">Fly the hover bike: Left/Right turn, Up climbs, Down dives (arrows, WASD or left stick). Hold Space or A to boost. Dodge the flak!</div></div>
 <div id="bub"></div>
 <div id="title"><div><img id="tart" src="title.jpg" alt="Captain Cockatoo and his Feathered Freedom Fighters"><p>The City of Ellay</p><button class="btn" id="go">Start</button><small>Click, tap or press any key. Sound on.</small></div></div>
 <div id="pause"><div>Paused<br><small style="font-size:9px">Start / Esc / P to resume</small><br><button class="btn" id="resume">Resume</button></div></div>
@@ -1895,7 +1895,7 @@ function cutTick(dt){const c=cut;c.t+=dt;const t=c.t,P=hero.position,FATAL=46;
     fwd=new T.Vector3(Math.sin(c.head)*Math.cos(c.pitch),Math.sin(c.pitch),Math.cos(c.head)*Math.cos(c.pitch));
     c.pos.addScaledVector(fwd,c.spd*dt);
     const rr=Math.hypot(c.pos.x,c.pos.z),lim=RAD-30;if(rr>lim){c.pos.x*=lim/rr;c.pos.z*=lim/rr;c.head+=ang(Math.atan2(-c.pos.x,-c.pos.z)-c.head)*Math.min(1,dt*1.5);if(!c.edgeSaid){c.edgeSaid=1;capShow('Socrates','#ff6a5a',"Edge of the city, Captain. Nothing out there but smog.");c.capEnd=t+2.5;}}
-    const roof=roofAt(c.pos.x,c.pos.z),floor=Math.max(5,roof+3);
+    const roof=roofAt(c.pos.x,c.pos.z),floor=Math.max(3.5,roof+3);
     if(c.pos.y<floor){if(roof>0&&c.pos.y<roof+1&&!c.scrape){c.scrape=.8;shake=.6;play('slam');puff(c.pos.x,c.pos.y,c.pos.z,0xffd080,5,.3);capShow('Captain Cockatoo','#8fe04a','Pull up, pull up!');c.capEnd=t+1.2;}c.pos.y=floor;c.pitch=Math.max(c.pitch,.15);}
     c.scrape=Math.max(0,(c.scrape||0)-dt);c.pos.y=Math.min(80,c.pos.y);
     cp=c.pos.clone();
@@ -1941,7 +1941,7 @@ function cutTick(dt){const c=cut;c.t+=dt;const t=c.t,P=hero.position,FATAL=46;
   if(rig)rig.mixer.update(dt);
   /* chase camera behind the bike while flying; follows the fall after the hit */
   let want,look;
-  if(!c.hitAt){const back=new T.Vector3(-Math.sin(hd),0,-Math.cos(hd));want=cp.clone().addScaledVector(back,20).add(new T.Vector3(0,7-c.pitch*6,0));look=cp.clone().addScaledVector(fwd,14);}
+  if(!c.hitAt){const back=new T.Vector3(-Math.sin(hd),0,-Math.cos(hd));want=cp.clone().addScaledVector(back,13).add(new T.Vector3(0,30,0));look=cp.clone().add(new T.Vector3(Math.sin(hd)*16,-4,Math.cos(hd)*16));}
   else{look=cp.clone();want=cp.clone().add(new T.Vector3(-10,16+(1-Math.min(1,(t-c.hitT)/4))*10,26));}
   cam.position.lerp(want,Math.min(1,dt*(t<.1?60:4)));shake=Math.max(0,shake-dt*2.5);if(shake>0)cam.position.x+=(Math.random()-.5)*shake*2;cam.lookAt(look);
   camF.x=P.x;camF.z=P.z;}
