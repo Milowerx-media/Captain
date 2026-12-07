@@ -4,7 +4,7 @@ Save each line as an .mp3 with the exact file name shown, and put them all in on
 
 Lines marked *(on screen it changes)* are spoken in a general way, because the text on screen fills in live details like directions and counts.
 
-## Petra (for a later level; Officer Barkley runs the armory in Ellay)
+## Petra (for a later level; Sgt. Blackpaw runs the armory in Ellay)
 | File | Line |
 |---|---|
 | petra_01 | Captain! Ratini's goons keep raiding my supply runs. |
@@ -99,8 +99,8 @@ Lines marked *(on screen it changes)* are spoken in a general way, because the t
 |---|---|---|
 | pip_01 | Newsie Pip | Extra! Extra! Ratini's goons seen all over Ellay! *(on screen it changes)* |
 | pip_02 | Newsie Pip | Word is somebody's sitting on your thruster, Captain. *(on screen it changes)* |
-| barkley_01 | Officer Barkley | The Dog Police are spread thin, Captain. Ratini owns the night. |
-| barkley_02 | Officer Barkley | Shoot a parked car near a pack of goons. Boom. Not that I told you that. |
+| blackpaw_01 | Sgt. Blackpaw | The Dog Police are spread thin, Captain. Ratini owns the night. |
+| blackpaw_02 | Sgt. Blackpaw | Shoot a parked car near a pack of goons. Boom. Not that I told you that. |
 | whiskers_01 | Mr. Whiskers | Caliban Le Chat pays very well for water. Very well. |
 | whiskers_02 | Mr. Whiskers | Le Chat Tower is east of here. Do not go up there without an appointment. |
 | nibbles_01 | Old Nibbles | I used to work the sewers. The glowing rats came after the spill. |
@@ -202,18 +202,18 @@ These only play if the file exists. Feel free to ad-lib.
 | captain_cheer_1 | cheer | Thank you, Ellay! I really am good, aren't I? |
 | captain_cheer_2 | cheer | All in a night's work. Anyone got a bowl of cereal? |
 
-## Officer Barkley (Police Supply)
+## Sgt. Blackpaw (Police Supply)
 | File | Line |
 |---|---|
-| barkley_q01 | Captain! Ratini's goons keep raiding our supply runs. |
-| barkley_q02 | Knock out 8 of them and I'll tune your blaster for rapid fire. Here, some ammo to get you started. |
-| barkley_q03 | Still counting, Captain. Need supplies? |
-| barkley_q04 | Ha! The streets are quieter already. |
-| barkley_q05 | Hand me that blaster... there. Rapid fire, and a full load of ammo. |
-| barkley_q06 | What do you need, Captain? Supplies cost water. |
-| barkley_f1 | The Dog Police are spread thin, Captain. Ratini owns the night. |
-| barkley_f2 | Shoot a parked car near a pack of goons. Boom. Not that I told you that. |
-| barkley_f3 | Sgt. Slooby says hi. He also says he never said hi. Official policy. |
+| blackpaw_q01 | Captain! Ratini's goons keep raiding our supply runs. |
+| blackpaw_q02 | Knock out 8 of them and I'll tune your blaster for rapid fire. Here, some ammo to get you started. |
+| blackpaw_q03 | Still counting, Captain. Need supplies? |
+| blackpaw_q04 | Ha! The streets are quieter already. |
+| blackpaw_q05 | Hand me that blaster... there. Rapid fire, and a full load of ammo. |
+| blackpaw_q06 | What do you need, Captain? Supplies cost water. |
+| blackpaw_f1 | The Dog Police are spread thin, Captain. Ratini owns the night. |
+| blackpaw_f2 | Shoot a parked car near a pack of goons. Boom. Not that I told you that. |
+| blackpaw_f3 | Sgt. Slooby says hi. He also says he never said hi. Official policy. |
 
 ## Ratini boss fight
 | File | Who | Line |

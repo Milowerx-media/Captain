@@ -58,7 +58,7 @@ Mixamo will rig him as a normal two-legged character, so the peg leg gets a foot
 | Talking | **Talking** (two or three takes so they don't all match) |
 | Panic when goons show up | **Scared**, **Running** (panicked) |
 | Newsie Pip | **Waving**, **Yelling** |
-| Officer Barkley | **Salute**, **Standing Arms Crossed** |
+| Sgt. Blackpaw | **Salute**, **Standing Arms Crossed** |
 
 ## Ratini's goons (thug, gunner, enforcer)
 | Use in game | Mixamo search |

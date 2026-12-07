@@ -778,7 +778,7 @@ function buildRooms(){
   let R=room('armory',22,16,0x5a5048,0x6a5a4a);
   for(let i=-4;i<=4;i+=2){solid(R,i*2,-7.2,1.4,.4,2.6,0x3a3028);R.g.add(mesh(box(.15,1.6,.15),0x2a2a2a,i*2-.5,1.6,-6.7),mesh(box(.15,1.6,.15),0x2a2a2a,i*2+.5,1.6,-6.7));}
   solid(R,0,-3,5,.8,1.2,0x7a5a3a);for(const x of[-8,8])R.g.add(mesh(box(1.3,1.3,1.3),0xd08a20,x,.65,4));
-  npcAt(R,{name:'Officer Barkley',col:'#7ab0ff',body:0x3a4a7a,belly:0x5a6a9a,head:0xa87a4a,beak:0x3a2a20,beakL:.3,talk:talkBarkley},0,-1.2,0);
+  npcAt(R,{name:'Sgt. Blackpaw',col:'#7ab0ff',build:o=>RK.city_cop_body?buildBlackpaw(o):makeNPC({...o,build:null}),body:0x1060b0,belly:0x1060b0,head:0xd8583a,beak:0xf5c890,beakL:.3,legs:0x6a2a3a,talk:talkBarkley},0,-1.2,0);
   R=room('bar',22,16,0x4a3428,0x5a3a2a);
   solid(R,-2,-4.5,7,.7,1.3,0x6a4228);for(let i=-7;i<=3;i+=2.5)R.g.add(mesh(cyl(.4,.4,.8,8),0x8a5a30,i,.4,-2.9));
   for(const[x,z]of[[7,2],[-6,3.5],[4,4.5]]){solid(R,x,z,1,1,.9,0x6a4228);}
@@ -844,7 +844,7 @@ function makeRadRat(v){v=v||{col:0x5a9a30,glow:0x7aff3a,s:1.15};const s=v.s,g=ne
   g.scale.setScalar(s);S.add(g);
   return{g,b,hd,tl,aL,aR,lL,lR,mats:[fur,skin],s,kind:'rad',quad:true,big:false,gn:false,rad:true,zap:0,lunge:-1,breath:-1,breathCD:2+Math.random()*2,lungeCD:1+Math.random(),hp:v.hp||5,sp:(v.hp?5.2:4.6)+Math.random()*.8,ph:Math.random()*6,shoot:v.shoot||null,glowC:v.glow,
     atk:-1,cd:.8,fl:0,dead:-1,down:-1,stun:0,kx:0,kz:0,wp:null,hit:false,shootT:1.5+Math.random()*2,burst:0,str:1};}
-const RK={};async function loadRatKit(){try{const K=await fetch('ratkit.json').then(r=>{if(!r.ok)throw 0;return r.json();}),buf=Uint8Array.from(atob(K.bin),c=>c.charCodeAt(0)).buffer;
+const RK={};async function loadRatKit(url='ratkit.json'){try{const K=await fetch(url).then(r=>{if(!r.ok)throw 0;return r.json();}),buf=Uint8Array.from(atob(K.bin),c=>c.charCodeAt(0)).buffer;
   for(const m of K.meta){const P=new Int16Array(buf,m.p,m.nv*3),pos=new Float32Array(m.nv*3);for(let i=0;i<pos.length;i++)pos[i]=P[i]/256;
     const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('color',new T.BufferAttribute(new Uint8Array(new Uint8Array(buf,m.c,m.nv*3)),3,true));
     g.setIndex(new T.BufferAttribute((m.i32?new Uint32Array(buf,m.i,m.ni):new Uint16Array(buf,m.i,m.ni)).slice(),1));g.computeVertexNormals();g.computeBoundingSphere();RK[m.name]=g;}
@@ -1045,7 +1045,18 @@ function nav(p){const q=p.g.position,P=hero.position;if(world.open)return P;
 const PCOL=[[0x4a7fd0,0xbcd4f0],[0xf0d040,0xfff2b0],[0x8a8f9a,0xd0d2d8],[0xc83a2a,0xf0b0a0],[0x7a5a3a,0xe0c8a8]];
 function pedPos(p,u){const L=21,h=10.5;u=((u%(4*L))+4*L)%(4*L);
   if(u<L)return[p.bx-h+u,p.bz-h];if(u<2*L)return[p.bx+h,p.bz-h+(u-L)];if(u<3*L)return[p.bx+h-(u-2*L),p.bz+h];return[p.bx-h,p.bz+h-(u-3*L)];}
-function makePed(bx,bz){const[c1,c2]=pick(PCOL),g=new T.Group(),b=new T.Group();g.add(b);const kind=pick(['bird','bird','bird','dog','cat','mouse']);
+/* city people from the Blender kit: same pivots as the simple peds */
+let cityMat=null;const cmat=()=>cityMat||(cityMat=new T.MeshPhongMaterial({vertexColors:true,shininess:12,specular:0x1a1a1a}));
+function kitPart(n,x,y,z){const m=new T.Mesh(RK[n],cmat());m.position.set(x,y,z);m.castShadow=true;return m;}
+function kitRig(pre,head){const g=new T.Group(),b=new T.Group();g.add(b);b.add(kitPart(pre+'_body',0,0,0));
+  let hd=null;if(head){hd=new T.Group();hd.position.set(0,2.2,.12);hd.add(kitPart(pre+'_head',0,0,0));b.add(hd);}
+  const pv=(n,x,y,par)=>{const p=new T.Group();p.position.set(x,y,0);p.add(kitPart(n,0,0,0));par.add(p);return p;};
+  return{g,b,hd,wl:pv(pre+'_armL',-.68,1.7,b),wr:pv(pre+'_armR',.68,1.7,b),ll:pv(pre+'_legL',-.22,.65,g),lr:pv(pre+'_legR',.22,.65,g)};}
+function buildBlackpaw(o){const r=kitRig('city_cop',true);r.g.scale.setScalar(1.1);return r;}
+const KITPEDS=[['city_cat',1.02],['city_bull',1.12],['city_owl',.95],['city_cop',1.05]];
+function makeKitPed(bx,bz){const[pre,sc]=pick(KITPEDS),r=kitRig(pre,pre==='city_cop');r.g.scale.setScalar(sc);W.add(r.g);
+  return{...r,bx,bz,u:Math.random()*84,dir:Math.random()<.5?1:-1,sp:1.3+Math.random()*.6,ph:0,panic:0,dizzy:0,bt:null,leash:null,kind:pre.slice(5)};}
+function makePed(bx,bz){if(RK.city_cat_body&&Math.random()<.55)return makeKitPed(bx,bz);const[c1,c2]=pick(PCOL),g=new T.Group(),b=new T.Group();g.add(b);const kind=pick(['bird','bird','bird','dog','cat','mouse']);
   const bd=mesh(sph(.7,8),c1,0,1.25,0);bd.scale.set(1,1.15,.95);const bl=mesh(sph(.5,7),c2,0,1.15,.35);bl.scale.set(.9,1,.5);
   const fur=kind==='dog'?pick([0xa87a4a,0x5a4a3a,0xd8c8a8,0x2a2a2a]):kind==='cat'?pick([0xe8a050,0x6a6a6a,0x2a2a2a,0xe8e0d0]):kind==='mouse'?pick([0xa8a098,0x8a7a6a]):c1;
   const hd=mesh(sph(.45,8),fur,0,2.2,.1),bk=kind==='bird'?mesh(new T.ConeGeometry(.12,.35,5),0xf0b020,0,2.13,.6):kind==='dog'?mesh(new T.ConeGeometry(.2,.5,6),fur,0,2.08,.62):mesh(new T.ConeGeometry(.14,.28,5),fur,0,2.1,.55);bk.rotation.x=PI/2;
@@ -1292,7 +1303,7 @@ function refreshQuests(){const L=[];
   if(finale===0)L.push('Goons left in Ellay: '+(goonPool+(world===city?rats.filter(p=>p.dead<0&&!p.giant).length:0))+' · Sewer rats: '+sewerPool);
   if(Q.hintThr&&!parts.has('thr'))L.push('Thruster: '+thrHint);
   if(Q.hintCell&&!parts.has('cell'))L.push('Power cell: '+cellHint);
-  if(Q.petra===1)L.push('Barkley: knock out goons '+Q.petraKills+'/8');if(Q.petra===2)L.push('Barkley: go back to the Police Supply');
+  if(Q.petra===1)L.push('Blackpaw: knock out goons '+Q.petraKills+'/8');if(Q.petra===2)L.push('Blackpaw: go back to the Police Supply');
   if(parts.size<2&&!follower)L.push('Find Socrates at The Rusty Perch (block south-west of your bike). His robot eye can track the parts.');
   if(follower&&parts.size<2&&followerHint)L.push('Socrates: '+followerHint);
   $q.innerHTML=L.length?L[0]+(L.length>1?'<span class="more"><br>'+L.slice(1).join('<br>')+'</span>':''):'';$pt.textContent=parts.size;}
@@ -1581,7 +1592,7 @@ function updateFollower(dt){if(!follower||winT>=0)return;if(cheerT>0){follower.b
 function showBub(t){const b=$('bub');b.textContent=t;b.style.display='block';bubT=4.5;if(!dlg)speak(t,'Socrates');}
 
 /* ---------- voices: the browser's built-in speech, a different voice per character (stand-in until recorded lines arrive) ---------- */
-let voxOn=true;const VOX={Betto:[1.25,1.12],Ratini:[1.95,1.12],'Petra (radio)':[1.15,1.03],'Sgt. Slooby':[.75,.88],Narrator:[.9,.92],'Captain Cockatoo':[.9,.98],Petra:[1.15,1.03],Socrates:[.8,.9],Betto:[1.0,1.08],Doris:[1.3,1],'Newsie Pip':[1.35,1.15],'Officer Barkley':[.85,1],'Mr. Whiskers':[1.05,.92],'Old Nibbles':[1.2,.9],'Ruby the Robin':[1.25,1.05]};
+let voxOn=true;const VOX={Betto:[1.25,1.12],Ratini:[1.95,1.12],'Petra (radio)':[1.15,1.03],'Sgt. Slooby':[.75,.88],Narrator:[.9,.92],'Captain Cockatoo':[.9,.98],Petra:[1.15,1.03],Socrates:[.8,.9],Betto:[1.0,1.08],Doris:[1.3,1],'Newsie Pip':[1.35,1.15],'Sgt. Blackpaw':[.85,1],'Mr. Whiskers':[1.05,.92],'Old Nibbles':[1.2,.9],'Ruby the Robin':[1.25,1.05]};
 /* voice lines: [file, speaker, exact text or regex]. Drop vo/<file>.mp3 into the game folder and it plays instead of the computer voice. */
 const VO=[
  ['petra_01','Petra',"Captain! Ratini's goons keep raiding my supply runs."],
@@ -1621,8 +1632,8 @@ const VO=[
  ['captain_01','Captain Cockatoo',/^My poor hover bike/],
  ['pip_01','Newsie Pip',/^Extra! Extra!/],
  ['pip_02','Newsie Pip',/^Word is the thruster/],
- ['barkley_01','Officer Barkley',/^The Dog Police are spread thin/],
- ['barkley_02','Officer Barkley',/^Shoot a parked car/],
+ ['blackpaw_01','Sgt. Blackpaw',/^The Dog Police are spread thin/],
+ ['blackpaw_02','Sgt. Blackpaw',/^Shoot a parked car/],
  ['whiskers_01','Mr. Whiskers',/^Caliban Le Chat pays/],
  ['whiskers_02','Mr. Whiskers',/^Le Chat Tower is east/],
  ['nibbles_01','Old Nibbles',/^I used to work the sewers/],
@@ -1654,7 +1665,7 @@ function pickVoices(){const vs=speechSynthesis.getVoices().filter(x=>/^en/i.test
   const assign=(who,pool,prefGB)=>{const order=(prefGB?pool.filter(v=>/en-GB|en-AU|en-IE/i.test(v.lang)):[]).concat(pool,other,sorted);
     let v=order.find(x=>!used.has(x));if(!v)v=order[0];used.set(v,(used.get(v)||0)+1);out[who]=v;};
   assign('Captain Cockatoo',male);assign('Socrates',male,true);assign('Petra',fem);assign('Ratini',male);assign('Sgt. Slooby',male);assign('Narrator',male,true);
-  assign('Doris',fem);assign('Ruby the Robin',fem);assign('Officer Barkley',male);assign('Mr. Whiskers',male,true);assign('Old Nibbles',male);assign('Newsie Pip',male);assign('Betto',male);
+  assign('Doris',fem);assign('Ruby the Robin',fem);assign('Sgt. Blackpaw',male);assign('Mr. Whiskers',male,true);assign('Old Nibbles',male);assign('Newsie Pip',male);assign('Betto',male);
   out['Petra (radio)']=out.Petra;out.shared=used;return out;}
 try{speechSynthesis.onvoiceschanged=()=>{voicePick=pickVoices();};}catch(e){}
 function speak(t,who){if(!voxOn)return;const f=voFor(t,who);if(f){hush();playVO(f,()=>tts(t,who));return;}tts(t,who);}
@@ -1988,7 +1999,7 @@ function step(){
   radTick(dt);updateRig(dt,Math.hypot(mx,mz));drawMap();scan(dt);updateFollower(dt);if(world===city&&Math.floor(time*2)!==Math.floor((time-dt)*2))$lv.textContent=areaName();
   R.render(S,cam);requestAnimationFrame(step);}
 $('go').textContent='Loading city...';$('go').disabled=true;titleOn=true;resize();
-Promise.all([loadKit(),loadCaptain(),loadRatKit()]).then(()=>{buildSewer();buildCity();buildRooms();scaleAll();placeRelics();placeFireEscapes();setHp(100);setAmmo(40);place(city,0,8);resize();$('go').textContent='Start';$('go').disabled=false;kitReady=true;step();});
+Promise.all([loadKit(),loadCaptain(),loadRatKit(),loadRatKit('citykit.json')]).then(()=>{buildSewer();buildCity();buildRooms();scaleAll();placeRelics();placeFireEscapes();setHp(100);setAmmo(40);place(city,0,8);resize();$('go').textContent='Start';$('go').disabled=false;kitReady=true;step();});
 let kitReady=false;
 function startGame(){if(!titleOn||!kitReady)return;audioInit();titleOn=false;document.body.classList.remove('titling');titleGrace=.35;gprev[0]=true;$('title').style.display='none';clk.getDelta();startIntro();}
 /* ---------- opening cut scene: night patrol, Slooby's call, shot down over Ellay ---------- */
@@ -1999,7 +2010,7 @@ const INTRO=[[.6,'Narrator','#c8c0a8','Ellay, 3615. Above the smog, the Feathere
  [12.8,'Socrates','#ff6a5a','Hrmph. In my day, patrol meant walking. In the rain. Uphill.',3.2],
  [18.7,'Captain Cockatoo','#8fe04a',"I'm hit!",1],[19.9,'Socrates','#ff6a5a','Captain!',1],
  [21.0,'Captain Cockatoo','#8fe04a','Socrates, get clear! Find me at The Rusty Perch!',2.4]];
-VO.push(["ratini_01","Ratini","Well, well. The Captain and the tin can owl."],["ratini_02","Ratini","You think you can waltz into MY city, wreck MY boys and walk away?"],["socrates_b1","Socrates","Your voice still sounds like a tea kettle, Ratini."],["ratini_03","Ratini","WHO SAID THAT? Nobody makes fun of the voice!"],["captain_04","Captain Cockatoo","Give it up, Ratini. It's over."],["ratini_04","Ratini","Over? Kid, I'm just getting BIG."],["ratini_05","Ratini","HA HA HA HA! Who's laughing NOW?"],["ratini_06","Ratini","Here comes the champ!"],["ratini_07","Ratini","Round two, featherbrain!"],["ratini_08","Ratini","No! My suit! My beautiful suit!"],["ratini_09","Ratini","This isn't over, Cockatoo! You hear me? THIS ISN'T OVER!"],["socrates_b2","Socrates","Aim for the suit! He loves that suit!"],["socrates_b3","Socrates","Big doesn't mean smart, Ratini!"],["socrates_b4","Socrates","Jump when he slams, Captain! Jump!"],["socrates_cheer","Socrates","Ha! Back in my day we'd have thrown a parade. Close enough."],["petra_r01","Petra (radio)","Captain, it's Petra! And before you ask, yes, my hair looks fabulous."],["petra_r02","Petra (radio)","Dr. Pinfeather has drones snatching folks right off the streets of Featherton!"],["captain_05","Captain Cockatoo","Pinfeather? That nut doesn't even know he's a bird."],["petra_r03","Petra (radio)","Well, his drones know exactly what they're doing. Hurry. I've got a plan. It only has fourteen steps."],["socrates_b5","Socrates","Fourteen. She's getting efficient."],["captain_06","Captain Cockatoo","Let's fix the bike, Socrates. Featherton needs us."],["socrates_21","Socrates","Quit gawking and fix that bike. Featherton's waiting."],["captain_close1","Captain Cockatoo","Whoa! Close one!"],["captain_close2","Captain Cockatoo","They're shooting at us!"],["captain_close3","Captain Cockatoo","Hold it together, old girl!"],["barkley_q01","Officer Barkley","Captain! Ratini's goons keep raiding our supply runs."],["barkley_q02","Officer Barkley","Knock out 8 of them and I'll tune your blaster for rapid fire. Here, some ammo to get you started."],["barkley_q03","Officer Barkley",/^Still counting/],["barkley_q04","Officer Barkley","Ha! The streets are quieter already."],["barkley_q05","Officer Barkley","Hand me that blaster... there. Rapid fire, and a full load of ammo."],["barkley_q06","Officer Barkley",/^What do you need/]);SOC_CURE.forEach((t,i)=>VO.push(['socrates_cure'+(i+1),'Socrates',t]));BARK_FLAVOR.forEach((t,i)=>VO.push(['barkley_f'+(i+1),'Officer Barkley',t]));RAT_TAUNTS.forEach((t,i)=>VO.push(['ratini_t'+(i+1),'Ratini',t]));
+VO.push(["ratini_01","Ratini","Well, well. The Captain and the tin can owl."],["ratini_02","Ratini","You think you can waltz into MY city, wreck MY boys and walk away?"],["socrates_b1","Socrates","Your voice still sounds like a tea kettle, Ratini."],["ratini_03","Ratini","WHO SAID THAT? Nobody makes fun of the voice!"],["captain_04","Captain Cockatoo","Give it up, Ratini. It's over."],["ratini_04","Ratini","Over? Kid, I'm just getting BIG."],["ratini_05","Ratini","HA HA HA HA! Who's laughing NOW?"],["ratini_06","Ratini","Here comes the champ!"],["ratini_07","Ratini","Round two, featherbrain!"],["ratini_08","Ratini","No! My suit! My beautiful suit!"],["ratini_09","Ratini","This isn't over, Cockatoo! You hear me? THIS ISN'T OVER!"],["socrates_b2","Socrates","Aim for the suit! He loves that suit!"],["socrates_b3","Socrates","Big doesn't mean smart, Ratini!"],["socrates_b4","Socrates","Jump when he slams, Captain! Jump!"],["socrates_cheer","Socrates","Ha! Back in my day we'd have thrown a parade. Close enough."],["petra_r01","Petra (radio)","Captain, it's Petra! And before you ask, yes, my hair looks fabulous."],["petra_r02","Petra (radio)","Dr. Pinfeather has drones snatching folks right off the streets of Featherton!"],["captain_05","Captain Cockatoo","Pinfeather? That nut doesn't even know he's a bird."],["petra_r03","Petra (radio)","Well, his drones know exactly what they're doing. Hurry. I've got a plan. It only has fourteen steps."],["socrates_b5","Socrates","Fourteen. She's getting efficient."],["captain_06","Captain Cockatoo","Let's fix the bike, Socrates. Featherton needs us."],["socrates_21","Socrates","Quit gawking and fix that bike. Featherton's waiting."],["captain_close1","Captain Cockatoo","Whoa! Close one!"],["captain_close2","Captain Cockatoo","They're shooting at us!"],["captain_close3","Captain Cockatoo","Hold it together, old girl!"],["blackpaw_q01","Sgt. Blackpaw","Captain! Ratini's goons keep raiding our supply runs."],["blackpaw_q02","Sgt. Blackpaw","Knock out 8 of them and I'll tune your blaster for rapid fire. Here, some ammo to get you started."],["blackpaw_q03","Sgt. Blackpaw",/^Still counting/],["blackpaw_q04","Sgt. Blackpaw","Ha! The streets are quieter already."],["blackpaw_q05","Sgt. Blackpaw","Hand me that blaster... there. Rapid fire, and a full load of ammo."],["blackpaw_q06","Sgt. Blackpaw",/^What do you need/]);SOC_CURE.forEach((t,i)=>VO.push(['socrates_cure'+(i+1),'Socrates',t]));BARK_FLAVOR.forEach((t,i)=>VO.push(['blackpaw_f'+(i+1),'Sgt. Blackpaw',t]));RAT_TAUNTS.forEach((t,i)=>VO.push(['ratini_t'+(i+1),'Ratini',t]));
 INTRO.forEach((l,i)=>VO.push(['intro_'+String(i+1).padStart(2,'0'),l[1],l[3]]));
 function capShow(who,col,t,dur){if(cut&&comm&&(who==='Socrates'||who==='Sgt. Slooby')){comm.who=who;comm.until=time+(dur||Math.max(1.2,t.length*.065));}$('capn').textContent=who;$('capn').style.color=col;$('capt').textContent=t;$('cap').style.opacity=document.body.classList.contains('flying')?0:1;speak(t,who);}
 function setFlame(o,on){for(const n of['flame','flamecore']){const f=o.getObjectByName(n);if(f){f.visible=on;if(on){const k=.8+Math.random()*.4;f.scale.set(n==='flame'?k:.5*k,(n==='flame'?1:.7)*(.85+Math.random()*.3),n==='flame'?k:.5*k);}}}}
