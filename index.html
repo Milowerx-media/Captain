@@ -110,13 +110,14 @@ body.cutting #tl,body.cutting #tr,body.cutting #mm,body.cutting #quests,body.cut
   #aim{right:calc(max(28px,env(safe-area-inset-right)) + 128px)}#bRT{width:70px;height:28px;font-size:9px;border-width:2px;bottom:calc(max(6px,env(safe-area-inset-bottom)) + 124px)}#bRT i{display:none}
   #nav{font-size:7px;max-width:40vw}#nav b{font-size:14px}#combo{font-size:11px;bottom:150px}#banner{font-size:13px;top:14%}.pop{font-size:8px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-height:520px),(max-width:700px){#tl .hx{display:none!important}#tl{font-size:7px!important;line-height:1.7}#quests{display:none!important}#hpw{width:90px!important;height:8px!important}#combo{font-size:9px!important}#keys{display:none!important}}
 </style>
 </head>
 <body class="titling">
 <canvas id="c"></canvas>
 <div id="hurt"></div><div id="radfx"></div>
 <div id="boss" style="display:none;position:fixed;left:50%;top:46px;transform:translateX(-50%);width:min(60vw,420px);z-index:5;text-align:center;font-size:10px;color:#ffb060;text-shadow:2px 2px 0 #000"><span id="bossn">GIANT ANT</span><div style="height:10px;border:2px solid #14110c;background:#2a1a10;margin-top:3px"><div id="bossb" style="height:100%;width:100%;background:linear-gradient(#ff8a30,#c83010)"></div></div></div>
-<div class="hud" id="tl">Captain Cockatoo<div id="hpw"><div id="hp"></div></div>Ammo <span id="am">40</span> <span id="wpn"></span> · Parts <span id="pt">0</span>/2<br>Water <span id="wt">0</span> · Score <span id="sc">0</span><br><span id="radl">Radiation</span><div id="radw"><div id="radb"></div></div><span id="weak" style="display:none;color:#b8ff5a">Weakened by gas</span><span id="cure" style="display:none;font-size:.85em"></span>Scanner <span id="sig">&#9601;&#9601;&#9601;&#9601;</span><br><span id="lv">Downtown Ellay</span></div>
+<div class="hud" id="tl"><span class="hx">Captain Cockatoo</span><div id="hpw"><div id="hp"></div></div>Ammo <span id="am">40</span> <span id="wpn"></span> · Parts <span id="pt">0</span>/2<span class="hx"><br>Water <span id="wt">0</span> · Score <span id="sc">0</span></span><br><span id="radl">Radiation</span><div id="radw"><div id="radb"></div></div><span id="weak" style="display:none;color:#b8ff5a">Weakened by gas</span><span id="cure" class="hx" style="display:none;font-size:.85em"></span><span class="hx">Scanner <span id="sig">&#9601;&#9601;&#9601;&#9601;</span><br><span id="lv">Downtown Ellay</span></span></div>
 <div class="hud" id="tr"><div style="display:flex;gap:6px"><button class="btn" id="pz" aria-label="Pause">&#10074;&#10074;</button><button class="btn" id="mn" aria-label="Menu">&#9776;</button></div><div id="menu"><button class="btn" id="fs">Full screen</button><button class="btn" id="zm">View</button><button class="btn" id="snd">Sound: on</button><button class="btn" id="mus">Music: on</button><button class="btn" id="vox">Voices: on</button><button class="btn" id="subs">Subtitles: off</button><button class="btn" id="px">Pixels</button></div></div>
 <div id="quests"></div>
 <canvas id="mm" width="150" height="150"></canvas>
