@@ -157,7 +157,7 @@ addEventListener('resize',resize);
 const lateResize=()=>{resize();setTimeout(resize,250);setTimeout(resize,700);};
 addEventListener('orientationchange',lateResize);if(window.visualViewport)visualViewport.addEventListener('resize',lateResize);
 try{new ResizeObserver(()=>resize()).observe(document.documentElement);}catch(e){}
-const ZOOM=[['close',14,8],['medium',19,11],['far',26,15]];let zmi=-1;
+const ZOOM=[['close',7,4],['medium',11,6.5],['far',19,11]];let zmi=-1;
 const zoomPick=()=>zmi>=0?zmi:(Math.min(innerWidth,innerHeight)<520?0:1);
 $('zm').onclick=e=>{zmi=(zoomPick()+1)%ZOOM.length;e.target.textContent='Zoom: '+ZOOM[zmi][0];};
 $('zm').textContent='Zoom: '+ZOOM[zoomPick()][0];
@@ -1236,7 +1236,7 @@ function setMood(m){const o=MOODS[m];S.background.setHex(o.bg);S.fog.color.setHe
 /* ---------- game state ---------- */
 /* the Captain's shots: glowing blue bolts you can see in the dark */
 function bolt(){const m=new T.Mesh(trG,trM),g=new T.Mesh(trGlowG,trGlowM),h=new T.Mesh(trHaloG,trHaloM);g.renderOrder=h.renderOrder=5;m.add(g,h);return m;}
-const VERSION='1.17';
+const VERSION='1.18';
 const bullets=[],ebullets=[],trM=new T.MeshBasicMaterial({color:0xd8f8ff,fog:false}),trG=new T.CylinderGeometry(.14,.14,1.8,8).rotateX(PI/2),trGlowG=new T.SphereGeometry(.5,12,8).scale(1,1,2.6),trGlowM=new T.MeshBasicMaterial({color:0x1e90ff,transparent:true,opacity:.7,blending:T.AdditiveBlending,depthWrite:false,fog:false}),trHaloG=new T.SphereGeometry(.95,12,8).scale(1,1,2.2),trHaloM=new T.MeshBasicMaterial({color:0x0a50ff,transparent:true,opacity:.28,blending:T.AdditiveBlending,depthWrite:false,fog:false}),ebM=M(0xff4030,0xc01800),ebG=sph(.26,6);
 const waterM=new T.MeshPhongMaterial({color:0x5ec8ff,emissive:0x1a6090,shininess:80});
 let hp=100,vy=0,face=PI,ph=0,amt=0,time=0,score=0,cool=0,aimT=0,flashT=0,inv=0,alive=true,ammo=40,roll=0,rollCD=0,rollDx=0,rollDz=0,atk=null,dive=false,diveDx=0,diveDz=0,
