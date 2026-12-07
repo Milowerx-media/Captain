@@ -588,7 +588,7 @@ function readPad(){try{const l=navigator.getGamepads?navigator.getGamepads():[];
 
 /* ---------- sound: synthesized effects and a small chiptune soundtrack (Web Audio, no files) ---------- */
 let AC=null,master,sfxG,musG,noiseBuf,sfxOn=true,musOn=true,track=null,nextT=0,stepI=0;
-function audioInit(){if(AC){if(AC.state!=='running')AC.resume();return;}
+function audioInit(){if(AC){if(AC.state!=='running'&&!paused)AC.resume();return;}
   try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
   master=AC.createGain();master.gain.value=.55;master.connect(AC.destination);
   sfxG=AC.createGain();sfxG.connect(master);musG=AC.createGain();musG.gain.value=musOn?.55:0;musG.connect(master);
@@ -853,7 +853,7 @@ function drawMap(){const P=hero.position,W2=mm.width,room=world.room,range=room?
 
 /* ---------- loop ---------- */
 const clk=new T.Clock();let paused=false,titleOn=false,titleGrace=0;
-function setPause(v){paused=v;$('pause').style.display=v?'grid':'none';mlx=mly=arx=arz=0;touchRT=false;tapped.clear();
+function setPause(v){paused=v;if(AC){try{v?AC.suspend():AC.resume();}catch(e){}}$('pause').style.display=v?'grid':'none';mlx=mly=arx=arz=0;touchRT=false;tapped.clear();
   document.querySelectorAll('.kn').forEach(k=>k.style.transform='');clk.getDelta();}
 addEventListener('blur',()=>{if(!titleOn)setPause(true);});document.addEventListener('visibilitychange',()=>{if(document.hidden)setPause(true);});
 $('resume').onclick=()=>setPause(false);
