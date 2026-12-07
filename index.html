@@ -33,6 +33,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#9b9282;font-family:"P
 #pause{position:fixed;inset:0;display:none;place-items:center;background:rgba(10,8,6,.6);z-index:6;text-align:center;font-size:14px;line-height:2.2;text-shadow:2px 2px 0 #14110c}
 #quests{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-size:8px;line-height:1.9;text-shadow:2px 2px 0 #14110c;pointer-events:none;max-width:44vw;text-align:center}
 #quests b{color:#ffe066;font-weight:400}
+body.nosubs #bub,body.nosubs #cap,body.nosubs #dt{display:none!important}body.nosubs #dlg{width:auto;padding:8px 12px}body.nosubs #dlg:not(.choosing) #dh{display:inline-block;margin-left:10px}
+#quests .more{display:inline}@media (pointer:coarse){#quests .more{display:none}#quests{max-width:52vw}}
 #mm{position:fixed;right:max(14px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 52px);width:150px;height:150px;border:3px solid #fff;border-radius:50%;box-shadow:3px 3px 0 #0e0c08;background:#14110c;image-rendering:pixelated;pointer-events:none}
 #prompt{position:fixed;left:50%;bottom:28%;transform:translateX(-50%);display:none;align-items:center;gap:8px;font-size:10px;background:rgba(20,16,12,.8);border:3px solid #fff;padding:6px 10px;box-shadow:3px 3px 0 #0e0c08;white-space:nowrap;pointer-events:none}
 #prompt kbd{font:inherit;background:#2a9a3a;color:#fff;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;font-size:10px}
@@ -115,7 +117,7 @@ body.cutting #tl,body.cutting #tr,body.cutting #mm,body.cutting #quests,body.cut
 <div id="hurt"></div><div id="radfx"></div>
 <div id="boss" style="display:none;position:fixed;left:50%;top:46px;transform:translateX(-50%);width:min(60vw,420px);z-index:5;text-align:center;font-size:10px;color:#ffb060;text-shadow:2px 2px 0 #000"><span id="bossn">GIANT ANT</span><div style="height:10px;border:2px solid #14110c;background:#2a1a10;margin-top:3px"><div id="bossb" style="height:100%;width:100%;background:linear-gradient(#ff8a30,#c83010)"></div></div></div>
 <div class="hud" id="tl">Captain Cockatoo<div id="hpw"><div id="hp"></div></div>Ammo <span id="am">40</span> · Parts <span id="pt">0</span>/2<br>Water <span id="wt">0</span> · Score <span id="sc">0</span><br><span id="radl">Radiation</span><div id="radw"><div id="radb"></div></div><span id="weak" style="display:none;color:#b8ff5a">Weakened by gas</span><span id="cure" style="display:none;font-size:.85em"></span>Scanner <span id="sig">&#9601;&#9601;&#9601;&#9601;</span><br><span id="lv">Downtown Ellay</span></div>
-<div class="hud" id="tr"><div style="display:flex;gap:6px"><button class="btn" id="pz" aria-label="Pause">&#10074;&#10074;</button><button class="btn" id="mn" aria-label="Menu">&#9776;</button></div><div id="menu"><button class="btn" id="fs">Full screen</button><button class="btn" id="zm">View</button><button class="btn" id="snd">Sound: on</button><button class="btn" id="mus">Music: on</button><button class="btn" id="vox">Voices: on</button><button class="btn" id="px">Pixels</button></div></div>
+<div class="hud" id="tr"><div style="display:flex;gap:6px"><button class="btn" id="pz" aria-label="Pause">&#10074;&#10074;</button><button class="btn" id="mn" aria-label="Menu">&#9776;</button></div><div id="menu"><button class="btn" id="fs">Full screen</button><button class="btn" id="zm">View</button><button class="btn" id="snd">Sound: on</button><button class="btn" id="mus">Music: on</button><button class="btn" id="vox">Voices: on</button><button class="btn" id="subs">Subtitles: off</button><button class="btn" id="px">Pixels</button></div></div>
 <div id="quests"></div>
 <canvas id="mm" width="150" height="150"></canvas>
 <div id="prompt"><kbd id="pk">A</kbd><span id="pl"></span></div>
@@ -1224,7 +1226,7 @@ function refreshQuests(){const L=[];
   if(Q.petra===1)L.push('Barkley: knock out goons '+Q.petraKills+'/8');if(Q.petra===2)L.push('Barkley: go back to the Police Supply');
   if(parts.size<2&&!follower)L.push('Find Socrates at The Rusty Perch (block south-west of your bike). His robot eye can track the parts.');
   if(follower&&parts.size<2&&followerHint)L.push('Socrates: '+followerHint);
-  $q.innerHTML=L.join('<br>');$pt.textContent=parts.size;}
+  $q.innerHTML=L.length?L[0]+(L.length>1?'<span class="more"><br>'+L.slice(1).join('<br>')+'</span>':''):'';$pt.textContent=parts.size;}
 function areaName(){if(world===city){const n=nearLandmark(hero.position.x,hero.position.z);return n&&n.d<60?'Near '+n.l.name:'Downtown Ellay';}return world===city?'Downtown Ellay':world===sewer?'The Sewers':DOORS.find(d=>d.id===world.id).name;}
 function clearDynamic(){radPools.splice(0).forEach(z=>S.remove(z.m));rats.splice(0).forEach(p=>S.remove(p.g));bullets.splice(0).forEach(b=>S.remove(b.m));ebullets.splice(0).forEach(b=>S.remove(b.m));pickups.splice(0).forEach(p=>S.remove(p.g||p));}
 function place(w,x,z,f=PI){clearDynamic();useWorld(w);setMood(w===city?(finale?'bloodmoon':'night'):w===sewer?'sewer':w.spooky?'spooky':'inside');
@@ -1239,7 +1241,7 @@ function leaveRoom(){const o=lastOut;transition(()=>{place(city,o[0],o[1],0);});
 function transition(fn){if(busy)return;busy=true;play('door');$fade.style.opacity=1;setTimeout(()=>{fn();$fade.style.opacity=0;setTimeout(()=>busy=false,400);},500);}
 /* dialogue */
 function say(name,col,lines,then,choices){dlg={name,col,lines,i:0,then,choices,sel:0,picking:false};showDlg();play('talk');}
-function showDlg(){$dlg.style.display='block';$('dn').textContent=dlg.name;$('dn').style.color=dlg.col;$('dt').textContent=dlg.lines[dlg.i];if(!dlg.picking)speak(dlg.lines[dlg.i],dlg.name);
+function showDlg(){$dlg.style.display='block';$dlg.classList.toggle('choosing',!!dlg.picking);$('dn').textContent=dlg.name;$('dn').style.color=dlg.col;$('dt').textContent=dlg.lines[dlg.i];if(!dlg.picking)speak(dlg.lines[dlg.i],dlg.name);
   const ch=$('ch');ch.innerHTML='';$('dh').style.display='block';
   if(dlg.picking){$('dh').style.display='none';dlg.choices.forEach(([lab],n)=>{const b=document.createElement('button');b.textContent=lab;if(n===dlg.sel)b.className='on';
     b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();dlg.sel=n;pickChoice();});ch.appendChild(b);});}}
@@ -2012,6 +2014,7 @@ $('skip').addEventListener('click',e=>{e.stopPropagation();if(cut){$fade.style.o
 addEventListener('pointerdown',()=>{audioInit();});addEventListener('keydown',e=>{audioInit();if(titleOn)startGame();else if(cut&&(e.key==='Escape'||e.key==='Enter')){$fade.style.opacity=1;setTimeout(endIntro,350);}});
 $('title').addEventListener('click',startGame);
 $('snd').onclick=e=>{setSound('sfx',!sfxOn);e.target.textContent='Sound: '+(sfxOn?'on':'off');};
+let subsOn=false;document.body.classList.add('nosubs');$('subs').onclick=e=>{subsOn=!subsOn;document.body.classList.toggle('nosubs',!subsOn);e.target.textContent='Subtitles: '+(subsOn?'on':'off');};
 $('vox').onclick=e=>{voxOn=!voxOn;if(!voxOn)hush();e.target.textContent='Voices: '+(voxOn?'on':'off');};
 $('mus').onclick=e=>{setSound('mus',!musOn);e.target.textContent='Music: '+(musOn?'on':'off');};
 $('pz').onclick=()=>setPause(!paused);
