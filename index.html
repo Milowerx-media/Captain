@@ -240,6 +240,34 @@ function pop(x,y,z,txt,col){v3.set(x,y,z).project(cam);const e=document.createEl
 function streetPoint(minD=0,maxD=999){const P=hero.position;for(let i=0;i<80;i++){const c=pick(SL),t=(Math.random()-.5)*2*LIM,o=(Math.random()-.5)*6;
   const x=Math.random()<.5?c+o:t,z=x===t?c+o:t;const d=Math.hypot(x-P.x,z-P.z);if(d>=minD&&d<=maxD&&Math.hypot(x,z)<RAD-8)return[x,z];}return[0,LIM];}
 
+/* ---------- Blender city kit: loaded from kit.json + kit.bin, falls back to simple shapes if missing ---------- */
+const KIT={};const kitMat=new T.MeshPhongMaterial({vertexColors:true,flatShading:true,shininess:0});
+async function loadKit(onProgress){try{const[meta,buf]=await Promise.all([fetch('kit.json').then(r=>{if(!r.ok)throw 0;return r.json();}),fetch('kit.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();})]);
+  for(const m of meta){const P=new Int16Array(buf,m.p,m.nv*3),pos=new Float32Array(m.nv*3);for(let i=0;i<pos.length;i++)pos[i]=P[i]/256;
+    const col=new Uint8Array(buf,m.c,m.nv*3),idx=m.i32?new Uint32Array(buf,m.i,m.ni):new Uint16Array(buf,m.i,m.ni);
+    let g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('color',new T.BufferAttribute(new Uint8Array(col),3,true));g.setIndex(new T.BufferAttribute(idx.slice(),1));
+    g=g.toNonIndexed();g.computeVertexNormals();g.computeBoundingSphere();KIT[m.name]={geo:g,min:m.min,max:m.max};}
+  return true;}catch(e){return false;}}
+const kitNames=pre=>Object.keys(KIT).filter(n=>n.startsWith(pre));
+function kitMesh(name,x,y,z,ry=0,mat){const k=KIT[name],m=new T.Mesh(k.geo,mat||kitMat);m.position.set(x,y,z);m.rotation.y=ry;m.castShadow=true;m.receiveShadow=true;W.add(m);return m;}
+/* landmarks: unique silhouettes you can steer by; they also show on the minimap */
+const LANDMARKS=[{id:'lm_clocktower',name:'Clock Tower',block:[17,-17],col:'#e8dcc0',ic:'C'},
+  {id:'lm_calibantower',name:'Le Chat Tower',block:[119,-85],col:'#ff40c0',ic:'L'},
+  {id:'lm_ratinicasino',name:"Ratini's Casino",block:[-85,-119],col:'#e0b030',ic:'R'},
+  {id:'lm_watertower',name:'Water Tower',block:[51,51],col:'#8ac0d8',ic:'W',park:true},
+  {id:'lm_ferriswheel',name:'Old Fairground',block:[-119,51],col:'#e04040',ic:'F'},
+  {id:'lm_crashedblimp',name:'Crashed Blimp',block:[85,119],col:'#d8c020',ic:'B'},
+  {id:'lm_habitrailhub',name:'Habitrail Hub',block:[-51,119],col:'#9ae0f0',ic:'H'}];
+const lmAt=(bx,bz)=>LANDMARKS.find(l=>l.block[0]===bx&&l.block[1]===bz&&!l.park);
+function placeLandmark(l){const[bx,bz]=l.block,k=KIT[l.id];if(!k)return;const ox=l.park?-4:0,oz=l.park?-4:0;
+  const mat=kitMat.clone();mat.transparent=true;kitMesh(l.id,bx+ox,0,bz+oz,0,mat);
+  const hw=Math.min(9,(k.max[0]-k.min[0])/2),hd=Math.min(9,(k.max[2]-k.min[2])/2),cx=bx+ox+(k.max[0]+k.min[0])/2,cz=bz+oz+(k.max[2]+k.min[2])/2;
+  const rr={x:cx,z:cz,hw:l.id==='lm_watertower'?.9:hw,hd:l.id==='lm_watertower'?.9:hd,h:k.max[1],mats:[mat,mat],op:1};
+  if(l.id==='lm_watertower'){for(const a of[-4,4])for(const c of[-4,4])obs.push({x:bx+ox+a,z:bz+oz+c,r:.6});buildings.push({x:cx,z:cz,hw:6,hd:6,h:28,mats:[mat,mat],op:1});}
+  else{rects.push(rr);buildings.push(rr);}
+  if(l.id==='lm_crashedblimp'||l.id==='lm_ratinicasino')smokes.push([cx,cz]);l.x=cx;l.z=cz;}
+function nearLandmark(x,z){let b=null,bd=1e9;for(const l of LANDMARKS){if(l.x===undefined)continue;const d=Math.hypot(l.x-x,l.z-z);if(d<bd){bd=d;b=l;}}return b?{l:b,d:bd}:null;}
+
 /* ---------- district features ---------- */
 function tree(x,z,h=2.5){const t=new T.Group();t.add(mesh(cyl(.25,.35,h,6),0x6a4628,0,h/2,0),mesh(new T.ConeGeometry(1.5,2.8,7),pick([0x2c5e2a,0x386f2e,0x2f6a28]),0,h+1.1,0));t.position.set(x,0,z);W.add(t);obs.push({x,z,r:.7});}
 function bench(x,z,rot){const b=new T.Group();b.add(mesh(box(2.2,.15,.7),0x8a5a30,0,.6,0),mesh(box(2.2,.6,.12),0x8a5a30,0,.95,-.3));for(const a of[-.9,.9])b.add(mesh(box(.12,.6,.6),0x3a3a3a,a,.3,0));b.position.set(x,0,z);b.rotation.y=rot;W.add(b);obs.push({x,z,r:1});}
@@ -259,7 +287,11 @@ function buildDistrict(D,bx,bz){
 
 /* ---------- the edge of Ellay: bombed-out buildings and car-pile barricades ---------- */
 const RUINC=[0x4a4038,0x3a3430,0x5a4a3e,0x45403a];const smokes=[];
-function ruinBlock(bx,bz){const n=1+Math.floor(rnd()*3);
+function ruinBlock(bx,bz){
+  if(kitNames('ruin_').length){const lay=rnd()<.4?[['L',0,0,8.4,8.4]]:rnd()<.5?[['W',0,-4.5,8.4,3.9],['W',0,4.5,8.4,3.9]]:[['S',-4.5,-4.5,3.9,3.9],['D',4.5,0,3.9,8.4],['S',-4.5,4.5,3.9,3.9]];
+    for(const[c,ox,oz,hw,hd]of lay){const m=kitMesh(pick(kitNames('ruin_'+c)),bx+ox,0,bz+oz,rnd()<.5?0:PI);rects.push({x:bx+ox,z:bz+oz,hw,hd,h:6});if(rnd()<.4)smokes.push([bx+ox,bz+oz]);}
+    for(let i=0;i<3;i++)if(kitNames('wreck_').length&&rnd()<.6)kitMesh(pick(kitNames('wreck_')),bx+(rnd()-.5)*20,0,bz+11+rnd()*2,rnd()*PI*2);return;}
+  const n=1+Math.floor(rnd()*3);
   for(let i=0;i<n;i++){const x=bx+(rnd()-.5)*8,z=bz+(rnd()-.5)*8,hw=3+rnd()*3,hd=3+rnd()*3,col=pick(RUINC);
     for(let a=-1;a<=1;a+=2)for(let c=-1;c<=1;c+=2){const h=2+rnd()*12;W.add(mesh(box(1.6,h,1.6),col,x+a*hw,h/2,z+c*hd));}
     const wallH=1+rnd()*5;W.add(mesh(box(hw*2,wallH,.8),col,x,wallH/2,z-hd),mesh(box(.8,wallH*.7,hd*2),col,x-hw,wallH*.35,z));
@@ -267,7 +299,7 @@ function ruinBlock(bx,bz){const n=1+Math.floor(rnd()*3);
     rects.push({x,z,hw:hw+.6,hd:hd+.6,h:6});if(rnd()<.5)smokes.push([x,z]);}
   for(let i=0;i<5;i++){const m=mesh(new T.DodecahedronGeometry(1+rnd()*1.6,0),0x5a5248,bx+(rnd()-.5)*20,.3,bz+(rnd()-.5)*20);m.scale.y=.5;m.rotation.y=rnd()*3;W.add(m);}}
 const CARC=[0x7a3a22,0x3a5a6a,0x6a6a5a,0x8a7a3a,0x4a3a3a,0x5a6a4a];
-function wreck(x,y,z,ry,rz){const c=new T.Group(),col=pick(CARC);c.add(mesh(box(4,1.1,2),col,0,.75,0),mesh(box(2.1,.8,1.8),new T.Color(col).multiplyScalar(.75).getHex(),-.3,1.65,0));
+function wreck(x,y,z,ry,rz){if(kitNames('wreck_').length){const m=kitMesh(pick(kitNames('wreck_sedan')),x,y,z,ry);m.rotation.z=rz;return;}const c=new T.Group(),col=pick(CARC);c.add(mesh(box(4,1.1,2),col,0,.75,0),mesh(box(2.1,.8,1.8),new T.Color(col).multiplyScalar(.75).getHex(),-.3,1.65,0));
   for(const a of[-1.4,1.4])for(const b of[-.95,.95]){const t=mesh(cyl(.42,.42,.3,8),0x1a1a1a,a,.42,b);t.rotation.x=PI/2;c.add(t);}
   c.position.set(x,y,z);c.rotation.set(0,ry,rz);W.add(c);}
 function carPile(x,z,along){const ry=along?0:PI/2;
@@ -314,7 +346,10 @@ const winTex=[0,1,2].map(v=>{const c=document.createElement('canvas');c.width=c.
     g.fillStyle='#b8b4aa';g.fillRect(3+i*16,13+j*16,10,2);}
   const t=new T.CanvasTexture(c);t.magFilter=T.NearestFilter;t.wrapS=t.wrapT=T.RepeatWrapping;return t;});
 const BCOL=[0x8a8478,0x5f6f80,0x8a4f3c,0x4f7f86,0x7a6a5a,0x6a6f62];
-function building(x,z,hw,hd,h){const col=pick(BCOL),t=pick(winTex).clone();t.needsUpdate=true;t.repeat.set(Math.max(1,Math.round(hw*2/8)),Math.max(1,Math.round(h/8)));
+function building(x,z,hw,hd,h){if(Object.keys(KIT).length){const cat=hw<5&&hd<5?'S':hw>5&&hd<5?'W':hw<5?'D':'L',names=kitNames('bld_'+cat+'_');
+    if(names.length){const nm=pick(names),k=KIT[nm],mat=kitMat.clone();mat.transparent=true;const m=kitMesh(nm,x,0,z,0,mat);if(rnd()<.5)m.scale.x=-1;
+      const b={x,z,hw,hd,h:k.max[1],mats:[mat,mat],op:1};buildings.push(b);rects.push(b);return b;}}
+  const col=pick(BCOL),t=pick(winTex).clone();t.needsUpdate=true;t.repeat.set(Math.max(1,Math.round(hw*2/8)),Math.max(1,Math.round(h/8)));
   const side=new T.MeshPhongMaterial({color:col,map:t,shininess:0,transparent:true}),roof=new T.MeshPhongMaterial({color:new T.Color(col).multiplyScalar(.7),flatShading:true,shininess:0,transparent:true});
   const m=mesh(box(hw*2,h,hd*2),[side,side,roof,roof,side,side],x,h/2,z);W.add(m);
   const extras=[];
@@ -324,7 +359,7 @@ function building(x,z,hw,hd,h){const col=pick(BCOL),t=pick(winTex).clone();t.nee
   if(rnd()<.6){const ac=mesh(box(1.6,.9,1.2),0x9a9a9a,x-(rnd()-.5)*hw,h+.45,z-(rnd()-.5)*hd);W.add(ac);}
   const b={x,z,hw,hd,h,mats:[side,roof],op:1};buildings.push(b);rects.push(b);return b;}
 const blocks={};
-for(const bx of BC)for(const bz of BC){const rg=ring(bx,bz);if(rg!=='live'){if(rg==='ruin')ruinBlock(bx,bz);blocks[bx+','+bz]=[];continue;}const D=dist(bx,bz);if(D!=='city'){buildDistrict(D,bx,bz);blocks[bx+','+bz]=[];continue;}const outer=Math.hypot(bx,bz)>120,r=rnd(),list=[];
+for(const bx of BC)for(const bz of BC){const rg=ring(bx,bz);if(rg!=='live'){if(rg==='ruin')ruinBlock(bx,bz);blocks[bx+','+bz]=[];continue;}const LM=lmAt(bx,bz);if(LM&&KIT[LM.id]){placeLandmark(LM);blocks[bx+','+bz]=[];continue;}const D=dist(bx,bz);if(D!=='city'){buildDistrict(D,bx,bz);blocks[bx+','+bz]=[];continue;}const outer=Math.hypot(bx,bz)>120,r=rnd(),list=[];
   const parts=r<.3?[[0,0,9,9]]:r<.6?(rnd()<.5?[[-4.5,0,4.5,9],[4.5,0,4.5,9]]:[[0,-4.5,9,4.5],[0,4.5,9,4.5]]):[[-4.5,-4.5,4.5,4.5],[4.5,-4.5,4.5,4.5],[-4.5,4.5,4.5,4.5],[4.5,4.5,4.5,4.5]];
   for(const[ox,oz,hw,hd]of parts)list.push(building(bx+ox,bz+oz,hw-.6,hd-.6,outer?14+rnd()*16:7+rnd()*14));
   blocks[bx+','+bz]=list;}
@@ -350,6 +385,19 @@ for(let i=0;i<50;i++){let x,z;do{[x,z]=streetPoint();}while(Math.hypot(x,z)<10);
 
   for(let i=0;i<60;i++){const[bx,bz]=pick(INB);peds.push(makePed(bx,bz));}
   barricades();
+  if(Object.keys(KIT).length){
+    const cars=kitNames('car_').filter(n=>n!=='car_bus'),wr=kitNames('wreck_');
+    for(let i=0;i<110;i++){const c=pick(SL),t=(Math.random()-.5)*2*(RAD-15),side=Math.random()<.5?-1:1,alongX=Math.random()<.5;
+      const x=alongX?t:c+side*3.6,z=alongX?c+side*3.6:t;if(Math.hypot(x,z)>RAD-10||SL.some(s=>Math.abs((alongX?t:t)-s)<8)||Math.hypot(x-BIKE[0],z-BIKE[1])<8||Math.hypot(x,z-4)<8)continue;
+      const broken=Math.random()<.45,nm=Math.random()<.06?(broken?'wreck_bus':'car_bus'):pick(broken?wr:cars),ry=(alongX?0:PI/2)+(Math.random()<.5?PI:0)+(Math.random()-.5)*(broken?.6:.08);
+      kitMesh(nm,x,0,z,ry);const long=nm.includes('bus')?5:2.2;rects.push({x,z,hw:alongX?long:1.1,hd:alongX?1.1:long,h:2});}
+    const P=['prop_hydrant','prop_trash','prop_dumpster','prop_tires','prop_newsstand','prop_busstop','prop_billboard','prop_trafficlight','prop_barrier'];
+    for(const[bx,bz]of INB){if(lmAt(bx,bz)||dist(bx,bz)!=='city')continue;
+      for(let i=0;i<3;i++){const nm=pick(P),side=Math.floor(Math.random()*4),u=(Math.random()-.5)*14,o=11.2;
+        const x=bx+(side===0?u:side===1?o:side===2?u:-o),z=bz+(side===0?o:side===1?u:side===2?-o:u),ry=[0,-PI/2,PI,PI/2][side];
+        if(DOORS.some(d=>d.out&&Math.hypot(d.out[0]-x,d.out[1]-z)<4))continue;
+        kitMesh(nm,x,0,z,ry);if(!/billboard|trafficlight|busstop/.test(nm))obs.push({x,z,r:nm==='prop_dumpster'?1.3:.6});}}
+    for(const l of LANDMARKS)if(l.park&&KIT[l.id])placeLandmark(l);}
   placeDoors(blocks);
   for(const[x,z]of MANHOLES){const d=mesh(cyl(1.5,1.5,.08,16),0x1a1a1a,x,.04,z),r=mesh(new T.TorusGeometry(1.5,.15,4,16),0x5a5a5a,x,.08,z);r.rotation.x=PI/2;W.add(d,r);
     city.inter.push({x,z,r:2.3,label:'Climb down into the sewers',fn:()=>goWorld(sewer,x,z)});}
@@ -696,7 +744,7 @@ function refreshQuests(){const L=[];
   if(parts.size<2&&!follower)L.push('Find Socrates at The Rusty Perch (block south-west of your bike). His robot eye can track the parts.');
   if(follower&&parts.size<2&&followerHint)L.push('Socrates: '+followerHint);
   $q.innerHTML=L.join('<br>');$pt.textContent=parts.size;}
-function areaName(){return world===city?'Downtown Ellay':world===sewer?'The Sewers':DOORS.find(d=>d.id===world.id).name;}
+function areaName(){if(world===city){const n=nearLandmark(hero.position.x,hero.position.z);return n&&n.d<60?'Near '+n.l.name:'Downtown Ellay';}return world===city?'Downtown Ellay':world===sewer?'The Sewers':DOORS.find(d=>d.id===world.id).name;}
 function clearDynamic(){rats.splice(0).forEach(p=>S.remove(p.g));bullets.splice(0).forEach(b=>S.remove(b.m));ebullets.splice(0).forEach(b=>S.remove(b.m));pickups.splice(0).forEach(p=>S.remove(p.g||p));}
 function place(w,x,z,f=PI){clearDynamic();useWorld(w);setMood(w===city?(finale?'dusk':'day'):w===sewer?'sewer':'inside');
   hero.position.set(x,0,z);hero.rotation.set(0,0,0);camF.x=x;camF.z=z;face=f;vy=0;roll=0;atk=null;dive=false;slam=null;inv=1;
@@ -803,7 +851,8 @@ function socLine(){const t=scanTarget(),P=hero.position;
   if(t.weak)return'Power cell signal is underground. That manhole, '+dirWord(dx,dz)+', '+d+'m. Down we go.';
   if(d<10)return'Right here! It is close, look around!';
   const what=world===sewer?'Power cell':world.room?'Thruster':'Thruster signal';
-  return what+': '+dirWord(dx,dz)+', about '+d+'m.'+(d>90?' Long walk. Watch for rats.':'');}
+  const nl=world===city?nearLandmark(t.x,t.z):null;
+  return what+': '+dirWord(dx,dz)+', about '+d+'m'+(nl&&nl.d<55?', near '+nl.l.name:'')+'.'+(d>90?' Long walk. Watch for rats.':'');}
 function updateFollower(dt){if(!follower)return;const g=follower.g,P=hero.position,q=g.position;
   const dx=P.x-q.x,dz=P.z-q.z,d=Math.hypot(dx,dz);let mv=0;
   if(d>18){q.set(P.x-Math.sin(face)*2.5,0,P.z-Math.cos(face)*2.5);}
@@ -855,7 +904,10 @@ function drawMap(){const P=hero.position,W2=mm.width,room=world.room,range=room?
   mg.fillStyle='#ffd23a';for(const d of world.doors)mg.fillRect(X(d.x)-2,Z(d.z)-2,5,5);
   if(world===city)for(const[x,z]of MANHOLES){mg.fillStyle='#7fd8ff';mg.fillRect(X(x)-2,Z(z)-2,5,5);}
   if(world===sewer)for(const[x,z]of MANHOLES){mg.fillStyle='#fff0b0';mg.fillRect(X(x)-2,Z(z)-2,5,5);}
-  if(world===city){mg.fillStyle='#ff6a4a';mg.fillRect(X(BIKE[0])-3,Z(BIKE[1])-2,7,5);}
+  if(world===city){mg.fillStyle='#ff6a4a';mg.fillRect(X(BIKE[0])-3,Z(BIKE[1])-2,7,5);
+    mg.font='bold 9px monospace';mg.textAlign='center';mg.textBaseline='middle';
+    for(const l of LANDMARKS){if(l.x===undefined)continue;const x=X(l.x),z=Z(l.z);if(x<-6||z<-6||x>W2+6||z>W2+6)continue;
+      mg.fillStyle='#14110c';mg.fillRect(x-6,z-6,12,12);mg.fillStyle=l.col;mg.fillRect(x-5,z-5,10,10);mg.fillStyle='#14110c';mg.fillText(l.ic,x,z+.5);}}
   mg.fillStyle='#8fe04a';for(const n of world.npcs)mg.fillRect(X(n.x)-2,Z(n.z)-2,5,5);
   if(follower){mg.fillStyle='#ff5a4a';mg.fillRect(X(follower.g.position.x)-2,Z(follower.g.position.z)-2,5,5);}
   if(world===city&&!follower){const d=DOORS.find(o=>o.id==='bar');mg.strokeStyle='#8fe04a';mg.lineWidth=2;mg.beginPath();mg.arc(X(d.out[0]),Z(d.out[1]),5+3*Math.abs(Math.sin(time*3)),0,PI*2);mg.stroke();}
@@ -1083,10 +1135,12 @@ function step(){
   for(const b of buildings){const fade=b.z-b.hd<P.z+18&&b.z+b.hd>P.z-2&&Math.abs(b.x-P.x)<b.hw+6;
     b.op+=((fade?.22:1)-b.op)*Math.min(1,dt*8);b.mats[0].opacity=b.mats[1].opacity=b.op;}
   sun.position.set(P.x+14,40,P.z+10);sun.target.position.copy(P);lamp.position.set(P.x,7,P.z);
-  drawMap();scan(dt);updateFollower(dt);
+  drawMap();scan(dt);updateFollower(dt);if(world===city&&Math.floor(time*2)!==Math.floor((time-dt)*2))$lv.textContent=areaName();
   R.render(S,cam);requestAnimationFrame(step);}
-buildSewer();buildCity();buildRooms();setHp(100);setAmmo(40);place(city,0,4);resize();titleOn=true;step();
-function startGame(){if(!titleOn)return;audioInit();titleOn=false;titleGrace=.35;gprev[0]=true;$('title').style.display='none';clk.getDelta();banner('Your hover bike is missing 2 parts.\nFind Socrates at The Rusty Perch. He can track them.',3600);}
+$('go').textContent='Loading city...';$('go').disabled=true;titleOn=true;resize();
+loadKit().then(()=>{buildSewer();buildCity();buildRooms();setHp(100);setAmmo(40);place(city,0,4);resize();$('go').textContent='Start';$('go').disabled=false;kitReady=true;step();});
+let kitReady=false;
+function startGame(){if(!titleOn||!kitReady)return;audioInit();titleOn=false;titleGrace=.35;gprev[0]=true;$('title').style.display='none';clk.getDelta();banner('Your hover bike is missing 2 parts.\nFind Socrates at The Rusty Perch. He can track them.',3600);}
 addEventListener('pointerdown',()=>{audioInit();});addEventListener('keydown',()=>{audioInit();if(titleOn)startGame();});
 $('title').addEventListener('click',startGame);
 $('snd').onclick=e=>{setSound('sfx',!sfxOn);e.target.textContent='Sound: '+(sfxOn?'on':'off');};
