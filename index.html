@@ -49,7 +49,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#9b9282;font-family:"P
 #cap{max-width:min(90vw,900px);text-align:center;font-size:clamp(10px,1.7vw,15px);line-height:1.7;color:#f4ecd8;opacity:0;transition:opacity .3s}#capn{display:block;font-size:.8em;margin-bottom:2px}
 #flyhint{position:absolute;left:50%;top:calc(13vh + 14px);transform:translateX(-50%);font-size:clamp(9px,1.4vw,13px);color:#ffe066;text-shadow:2px 2px 0 #000;opacity:0;transition:opacity .4s;white-space:nowrap}
 #skip{position:absolute;right:12px;top:calc(13vh + 10px);pointer-events:auto;font-size:11px;padding:8px 14px}
-body.cutting #tl,body.cutting #tr,body.cutting #mm,body.cutting #quests,body.cutting #prompt,body.cutting #combo,body.cutting #keys,body.cutting #joy,body.cutting #aim,body.cutting #bRT,body.cutting #pad,body.cutting #bub,body.cutting #boss{display:none!important}
+body.cutting #tl,body.cutting #tr,body.cutting #mm,body.cutting #quests,body.cutting #prompt,body.cutting #combo,body.cutting #keys,body.cutting:not(.flying) #joy,body.cutting #aim,body.cutting:not(.flying) #bRT,body.cutting #pad,body.cutting #bub,body.cutting #boss{display:none!important}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .5s;z-index:4}
 #rot{position:fixed;inset:0;display:none;place-items:center;background:rgba(10,8,6,.88);z-index:6;text-align:center;font-size:12px;line-height:2;padding:24px}
 #rot b{display:block;font-size:40px;margin-bottom:8px;transform:rotate(90deg)}
@@ -113,7 +113,7 @@ body.cutting #tl,body.cutting #tr,body.cutting #mm,body.cutting #quests,body.cut
 <div id="banner"></div>
 <div id="over"><div><b id="otitle">Captain down!</b><p id="omsg"></p>Score: <span id="fsc">0</span><br><button class="btn" id="again">Retry level</button></div></div>
 <div id="fade"></div>
-<div id="cut"><div class="lb lbt"></div><div class="lb lbb"><div id="cap"><b id="capn"></b><span id="capt"></span></div></div><button class="btn" id="skip">Skip &#9656;</button><div id="flyhint">Steer the hover bike: arrow keys, WASD or left stick. Dodge the flak!</div></div>
+<div id="cut"><div class="lb lbt"></div><div class="lb lbb"><div id="cap"><b id="capn"></b><span id="capt"></span></div></div><button class="btn" id="skip">Skip &#9656;</button><div id="flyhint">Fly the hover bike: Left/Right turn, Up climbs, Down dives (arrows, WASD or left stick). Hold Space or A to boost. Dodge the flak!</div></div>
 <div id="bub"></div>
 <div id="title"><div><img id="tart" src="title.jpg" alt="Captain Cockatoo and his Feathered Freedom Fighters"><p>The City of Ellay</p><button class="btn" id="go">Start</button><small>Click, tap or press any key. Sound on.</small></div></div>
 <div id="pause"><div>Paused<br><small style="font-size:9px">Start / Esc / P to resume</small><br><button class="btn" id="resume">Resume</button></div></div>
@@ -1871,36 +1871,46 @@ function startIntro(){document.body.classList.add('cutting');$('cut').style.disp
   const thr=thrusterModel(),cel=cellModel();thr.scale.setScalar(WK);cel.scale.setScalar(WK);thr.visible=cel.visible=false;S.add(thr,cel);
   cut={t:0,i:0,cb,sbk,soc,thr,cel,start:new T.Vector3(BIKE2[0]-300,34,BIKE2[1]-6),hitAt:null,shot:null,crashed:false,done:false};
   if(rig){rig.cur=null;rigPlay('idle',0);}}
-function endIntro(){if(!cut)return;const c=cut;cut=null;if(c.flak)c.flak.forEach(b=>S.remove(b.m));if(c.fatal)S.remove(c.fatal.m);$('flyhint').style.opacity=0;pressed.clear();tapped.clear();for(const o of[c.cb,c.sbk,c.soc.g,c.thr,c.cel])S.remove(o);if(c.shot)S.remove(c.shot);
+function endIntro(){if(!cut)return;const c=cut;cut=null;document.body.classList.remove('flying');hero.rotation.order='XYZ';if(c.flak)c.flak.forEach(b=>S.remove(b.m));if(c.fatal)S.remove(c.fatal.m);$('flyhint').style.opacity=0;pressed.clear();tapped.clear();for(const o of[c.cb,c.sbk,c.soc.g,c.thr,c.cel])S.remove(o);if(c.shot)S.remove(c.shot);
   bikeGlow.emissive.setHex(0x000000);document.body.classList.remove('cutting');$('cut').style.display='none';$('cap').style.opacity=0;hush();
   bike.rotation.z=.12;smokes.push([BIKE2[0]-2,BIKE2[1]]);place(city,BIKE2[0]-6,BIKE2[1]+7,PI);vy=0;$fade.style.opacity=0;
   setTimeout(()=>say('Captain Cockatoo','#8fe04a',["Ugh... Ratini's goons. They knocked the thruster and the power cell clean off my bike.","Socrates will head for The Rusty Perch. That robot eye of his can track the parts."],()=>banner('Find Socrates at The Rusty Perch.\nHe can track your missing parts.',3600)),400);}
 function flyInput(){const pad=readPad();let lx=mlx+(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0),ly=mly+(keys.ArrowUp||keys.KeyW?1:0)-(keys.ArrowDown||keys.KeyS?1:0);
   if(pad){const dz=v=>Math.abs(v||0)<.2?0:v;lx+=dz(pad.axes[0]);ly-=dz(pad.axes[1]);}const l=Math.hypot(lx,ly);if(l>1){lx/=l;ly/=l;}return[lx,ly];}
-function cutTick(dt){const c=cut;c.t+=dt;const t=c.t,P=hero.position,FATAL=27;
-  if(!c.pos){c.pos=c.start.clone();c.pos.x=BIKE2[0]-120;c.head=PI/2;c.flak=[];c.flakT=6;c.near=0;$('flyhint').style.opacity=1;setTimeout(()=>$('flyhint').style.opacity=0,5500);}
+function flyBoost(){const pad=readPad();return !!(keys.Space||keys.ShiftLeft||touchRT||(pad&&pad.buttons[0]&&pad.buttons[0].pressed));}
+function roofAt(x,z){let h=0;for(const r of city.rects)if(r.h&&Math.abs(x-r.x)<r.hw+1.5&&Math.abs(z-r.z)<r.hd+1.5)h=Math.max(h,r.h);return h;}
+function cutTick(dt){const c=cut;c.t+=dt;const t=c.t,P=hero.position,FATAL=46;
+  if(!c.pos){c.pos=c.start.clone();c.pos.x=BIKE2[0]-120;c.head=PI/2;c.pitch=0;c.bank=0;c.spd=24;c.flak=[];c.flakT=6;c.bombT=11;c.near=0;
+    document.body.classList.add('flying');$('flyhint').style.opacity=1;setTimeout(()=>$('flyhint').style.opacity=0,7000);}
   const hitT=c.hitAt?c.hitT:1e9;
-  /* dialogue: timed before the hit, then relative to the hit */
   while(c.i<INTRO.length){const L=INTRO[c.i];const at=L[0]<90?L[0]:hitT+[.1,1.2,2.3][c.i-(INTRO.length-3)];if(t<at)break;capShow(L[1],L[2],L[3]);if(L[1]==='Sgt. Slooby'){tone(1200,.06,'square',.06);tone(1500,.06,'square',.06,0,.1);}c.capEnd=at+L[4];c.i++;}
   if(c.capEnd&&t>c.capEnd)$('cap').style.opacity=0;
-  let cp;
+  let cp,fwd;
   if(!c.hitAt){
-    /* you fly: steer with the stick or arrow keys, the bike keeps cruising */
-    const[lx,ly]=flyInput();const want=Math.hypot(lx,ly)>.2?Math.atan2(lx,-ly):c.head;
-    const turn=ang(want-c.head);c.head+=Math.max(-2.4*dt,Math.min(2.4*dt,turn));
-    const spd=20+(Math.hypot(lx,ly)>.2?8:0);c.pos.x+=Math.sin(c.head)*spd*dt;c.pos.z+=Math.cos(c.head)*spd*dt;
-    const rr=Math.hypot(c.pos.x,c.pos.z),lim=RAD-40;if(rr>lim){c.pos.x*=lim/rr;c.pos.z*=lim/rr;c.head+=ang(Math.atan2(-c.pos.x,-c.pos.z)-c.head)*Math.min(1,dt*2);}
-    c.pos.y=34+Math.sin(t*1.3)*.6;cp=c.pos.clone();c.bank=(c.bank||0)+(Math.max(-.6,Math.min(.6,-turn*1.5))-(c.bank||0))*Math.min(1,dt*4);
-    c.cb.rotation.set(0,c.head,c.bank);
-    /* flak from the streets below */
-    c.flakT-=dt;if(t>5&&c.flakT<=0){c.flakT=Math.max(.45,1.5-t*.04);const lead=1.1,tx=cp.x+Math.sin(c.head)*spd*lead+(Math.random()-.5)*10,tz=cp.z+Math.cos(c.head)*spd*lead+(Math.random()-.5)*10;
-      const fx=tx+(Math.random()-.5)*30,fz=tz+(Math.random()-.5)*30,from=new T.Vector3(fx,0,fz),to=new T.Vector3(tx,cp.y,tz),m=new T.Mesh(box(.5,.5,3),new T.MeshBasicMaterial({color:0xffb040}));
-      S.add(m);c.flak.push({m,from,to,t:0,T:1.2});puff(fx,.5,fz,0xffd080,2,.3);}
-    if(t>=FATAL&&!c.fatal){c.fatal={m:new T.Mesh(box(.8,.8,4),new T.MeshBasicMaterial({color:0xff5030})),t:0,from:new T.Vector3(cp.x+Math.sin(c.head)*40+20,0,cp.z+Math.cos(c.head)*40)};S.add(c.fatal.m);play('eshot');}
-    if(c.fatal){const f=c.fatal;f.t+=dt;const to=cp.clone(),k=Math.min(1,f.t/1.0);f.m.position.lerpVectors(f.from,to,k);f.m.lookAt(to);
+    /* plane controls: left/right turns with a bank, up climbs, down dives */
+    const[lx,ly]=flyInput();const boost=flyBoost();
+    c.head-=lx*1.5*dt;c.bank+=(lx*.75-c.bank)*Math.min(1,dt*4);
+    c.pitch+=((ly*.55)-c.pitch)*Math.min(1,dt*3);
+    c.spd+=((boost?40:24)-c.spd)*Math.min(1,dt*2);
+    fwd=new T.Vector3(Math.sin(c.head)*Math.cos(c.pitch),Math.sin(c.pitch),Math.cos(c.head)*Math.cos(c.pitch));
+    c.pos.addScaledVector(fwd,c.spd*dt);
+    const rr=Math.hypot(c.pos.x,c.pos.z),lim=RAD-30;if(rr>lim){c.pos.x*=lim/rr;c.pos.z*=lim/rr;c.head+=ang(Math.atan2(-c.pos.x,-c.pos.z)-c.head)*Math.min(1,dt*1.5);if(!c.edgeSaid){c.edgeSaid=1;capShow('Socrates','#ff6a5a',"Edge of the city, Captain. Nothing out there but smog.");c.capEnd=t+2.5;}}
+    const roof=roofAt(c.pos.x,c.pos.z),floor=Math.max(5,roof+3);
+    if(c.pos.y<floor){if(roof>0&&c.pos.y<roof+1&&!c.scrape){c.scrape=.8;shake=.6;play('slam');puff(c.pos.x,c.pos.y,c.pos.z,0xffd080,5,.3);capShow('Captain Cockatoo','#8fe04a','Pull up, pull up!');c.capEnd=t+1.2;}c.pos.y=floor;c.pitch=Math.max(c.pitch,.15);}
+    c.scrape=Math.max(0,(c.scrape||0)-dt);c.pos.y=Math.min(80,c.pos.y);
+    cp=c.pos.clone();
+    c.cb.rotation.order='YXZ';c.cb.rotation.set(-c.pitch,c.head,-c.bank*.9);
+    /* flak tracers and lobbed bombs from the streets below */
+    c.flakT-=dt;if(t>5&&c.flakT<=0){c.flakT=Math.max(.35,1.3-t*.025);const lead=1.1,tx=cp.x+fwd.x*c.spd*lead+(Math.random()-.5)*12,ty=cp.y+fwd.y*c.spd*lead+(Math.random()-.5)*6,tz=cp.z+fwd.z*c.spd*lead+(Math.random()-.5)*12;
+      const fx=tx+(Math.random()-.5)*40,fz=tz+(Math.random()-.5)*40,m=new T.Mesh(box(.5,.5,3),new T.MeshBasicMaterial({color:0xffb040}));
+      S.add(m);c.flak.push({m,from:new T.Vector3(fx,0,fz),to:new T.Vector3(tx,ty,tz),t:0,T:1.1});puff(fx,.5,fz,0xffd080,2,.3);play('eshot');}
+    c.bombT-=dt;if(t>9&&c.bombT<=0){c.bombT=Math.max(1.4,3.2-t*.04);const tx=cp.x+fwd.x*c.spd*2.2+(Math.random()-.5)*14,tz=cp.z+fwd.z*c.spd*2.2+(Math.random()-.5)*14,ty=cp.y+fwd.y*c.spd*2.2;
+      const m=new T.Mesh(sph(1.1,10),new T.MeshBasicMaterial({color:0xff5020}));S.add(m);c.flak.push({m,bomb:true,from:new T.Vector3(tx+(Math.random()-.5)*20,0,tz+(Math.random()-.5)*20),to:new T.Vector3(tx,ty,tz),t:0,T:2.2});play('rocket');}
+    if(t>=FATAL&&!c.fatal){c.fatal={m:new T.Mesh(box(.9,.9,4),new T.MeshBasicMaterial({color:0xff3020})),t:0,from:new T.Vector3(cp.x+fwd.x*50+20,0,cp.z+fwd.z*50)};S.add(c.fatal.m);play('eshot');capShow('Socrates','#ff6a5a','Missile! Captain, break left!');c.capEnd=t+1.4;}
+    if(c.fatal){const f=c.fatal;f.t+=dt;const k=Math.min(1,f.t/1.3);f.m.position.lerpVectors(f.from,cp,k);f.m.lookAt(cp);if(Math.random()<.8)smoke(f.m.position.x,f.m.position.y,f.m.position.z,0xffa040,1.2,.4,0,0,true);
       if(k>=1){S.remove(f.m);c.hitAt=cp.clone();c.hitT=t;c.fallHead=c.head;play('boom');shake=.9;
         for(let q=0;q<12;q++)smoke(cp.x+(Math.random()-.5)*4,cp.y+(Math.random()-.5)*3,cp.z,q%2?0xffa040:0x222020,5,1,2,3,q%2===0);
-        c.thr.visible=c.cel.visible=true;c.thr.position.copy(cp);c.cel.position.copy(cp);c.thrV=new T.Vector3(14,10,-18);c.celV=new T.Vector3(-6,12,20);bikeGlow.emissive.setHex(0x401010);}}}
+        c.thr.visible=c.cel.visible=true;c.thr.position.copy(cp);c.cel.position.copy(cp);c.thrV=new T.Vector3(14,10,-18);c.celV=new T.Vector3(-6,12,20);bikeGlow.emissive.setHex(0x401010);document.body.classList.remove('flying');}}}
   else{const landT=c.hitT+4.6,f=Math.min(1,(t-c.hitT)/4.6),h=c.hitAt,end=new T.Vector3(BIKE2[0],0,BIKE2[1]);
     cp=new T.Vector3(h.x+(end.x-h.x)*f,h.y*(1-f*f)+Math.sin(f*PI)*4,h.z+(end.z-h.z)*f);
     c.cb.rotation.set(0,c.fallHead+f*9,Math.sin(t*9)*.5*(1-f)+(f>=1?.12:0));
@@ -1909,21 +1919,31 @@ function cutTick(dt){const c=cut;c.t+=dt;const t=c.t,P=hero.position,FATAL=27;
     if(f>=1&&!c.crashed){c.crashed=true;play('boom');play('slam');shake=1.2;for(let q=0;q<16;q++)smoke(end.x+(Math.random()-.5)*8,1+Math.random()*3,end.z+(Math.random()-.5)*8,q%3?0x2a2826:0xffa040,6,2.5,3,4,q%3===0);}
     if(t>landT+.9&&!c.done){c.done=true;$fade.style.opacity=1;}
     if(t>landT+1.6){endIntro();return;}}
-  /* flak bolts: dodge them; close calls shake you but you hold on */
-  for(let i=c.flak.length-1;i>=0;i--){const b=c.flak[i];b.t+=dt;const k=b.t/b.T,pt=b.from.clone().lerp(b.to,Math.min(1.3,k));pt.y=b.to.y*Math.min(1.3,k);b.m.position.copy(pt);b.m.lookAt(b.to.x,b.to.y+5,b.to.z);
-    if(!c.hitAt&&Math.hypot(pt.x-cp.x,pt.z-cp.z)<2.6&&Math.abs(pt.y-cp.y)<2.5){c.near++;shake=.5;play('slam');puff(cp.x,cp.y+1,cp.z,0xffa040,4,.3);if(c.near===1||Math.random()<.4)capShow('Captain Cockatoo','#8fe04a',pick(['Whoa! Close one!','They\'re shooting at us!','Hold it together, old girl!']));c.capEnd=t+1.4;S.remove(b.m);c.flak.splice(i,1);continue;}
-    if(k>1.3){puff(pt.x,pt.y,pt.z,0xffd080,5,.5);play('eshot');S.remove(b.m);c.flak.splice(i,1);}}
-  setFlame(c.cb,!c.hitAt);setFlame(c.sbk,true);c.cb.position.copy(cp);P.set(cp.x,cp.y+1.1,cp.z);hero.rotation.set(0,c.hitAt?c.cb.rotation.y:c.head,c.hitAt&&!c.crashed?Math.sin(t*12)*.3:c.bank||0);face=hero.rotation.y;
+  /* flak and bombs: close calls rattle you, the bike holds together until the missile */
+  for(let i=c.flak.length-1;i>=0;i--){const b=c.flak[i];b.t+=dt;const k=b.t/b.T,kk=Math.min(1.3,k),pt=b.from.clone().lerp(b.to,kk);
+    if(b.bomb)pt.y=b.to.y*Math.sin(Math.min(1,k)*PI/2);b.m.position.copy(pt);if(!b.bomb)b.m.lookAt(b.to.x+(b.to.x-b.from.x),b.to.y*2,b.to.z+(b.to.z-b.from.z));else if(Math.random()<.6)smoke(pt.x,pt.y-1,pt.z,0x3a3430,1.5,.8,0,0,false);
+    const dd=pt.distanceTo(cp),R=b.bomb?7:2.8;
+    if(!c.hitAt&&(dd<R||(b.bomb&&k>=1))){
+      if(b.bomb){for(let q=0;q<10;q++)smoke(pt.x+(Math.random()-.5)*6,pt.y+(Math.random()-.5)*6,pt.z+(Math.random()-.5)*6,q%2?0xffa040:0x2a2826,5,1,1,3,q%2===0);play('boom');}
+      if(dd<R){c.near++;shake=b.bomb?.9:.5;play('slam');puff(cp.x,cp.y+1,cp.z,0xffa040,4,.3);capShow('Captain Cockatoo','#8fe04a',pick(['Whoa! Close one!','They\'re shooting at us!','Hold it together, old girl!']));c.capEnd=t+1.4;}
+      S.remove(b.m);c.flak.splice(i,1);continue;}
+    if(k>1.3){puff(pt.x,pt.y,pt.z,0xffd080,5,.5);S.remove(b.m);c.flak.splice(i,1);}}
+  setFlame(c.cb,!c.hitAt);setFlame(c.sbk,true);c.cb.position.copy(cp);
+  /* the Captain rides the bike: copy its position and tilt */
+  P.copy(cp).add(new T.Vector3(0,1.1,0).applyEuler(c.cb.rotation));hero.rotation.order='YXZ';hero.rotation.copy(c.cb.rotation);if(c.hitAt&&!c.crashed)hero.rotation.z+=Math.sin(t*12)*.3;face=c.cb.rotation.y;
   /* Socrates flies on your wing, then peels away after the hit */
-  if(!c.hitAt||t<c.hitT+1.2){const side=c.head+PI/2,tx=cp.x+Math.sin(side)*-9-Math.sin(c.head)*5,tz=cp.z+Math.cos(side)*-9-Math.cos(c.head)*5;
-    if(!c.sp)c.sp=new T.Vector3(tx,cp.y,tz);c.sp.x+=(tx-c.sp.x)*Math.min(1,dt*2.5);c.sp.z+=(tz-c.sp.z)*Math.min(1,dt*2.5);c.sp.y=cp.y+Math.sin(t*1.5+1)*.6;c.sbk.rotation.set(0,c.head,(c.bank||0)*.7);}
-  else{const k=t-c.hitT-1.2;c.sp.x+=Math.sin(c.head-.8)*22*dt;c.sp.z+=Math.cos(c.head-.8)*22*dt;c.sp.y+=k*5*dt;c.sbk.rotation.set(0,c.head-.8,-.4);}
-  c.sbk.position.copy(c.sp);c.soc.g.position.set(c.sp.x,c.sp.y+1.0,c.sp.z);c.soc.g.rotation.y=c.sbk.rotation.y;
+  const hd=c.hitAt?c.fallHead:c.head;
+  if(!c.hitAt||t<c.hitT+1.2){const rx=-Math.cos(hd),rz=Math.sin(hd),tx=cp.x+rx*11+Math.sin(hd)*4,tz=cp.z+rz*11+Math.cos(hd)*4;
+    if(!c.sp)c.sp=new T.Vector3(tx,cp.y,tz);c.sp.x+=(tx-c.sp.x)*Math.min(1,dt*7);c.sp.z+=(tz-c.sp.z)*Math.min(1,dt*7);c.sp.y+=(cp.y+2+Math.sin(t*1.5+1)*.8-c.sp.y)*Math.min(1,dt*5);
+    c.sbk.rotation.order='YXZ';c.sbk.rotation.set(-c.pitch*.8,hd,-c.bank*.7);}
+  else{const k=t-c.hitT-1.2;c.sp.x+=Math.sin(hd-.8)*22*dt;c.sp.z+=Math.cos(hd-.8)*22*dt;c.sp.y+=k*5*dt;c.sbk.rotation.set(0,hd-.8,-.4);}
+  c.sbk.position.copy(c.sp);c.soc.g.position.copy(c.sp).add(new T.Vector3(0,1,0));c.soc.g.rotation.y=c.sbk.rotation.y;
   if(rig)rig.mixer.update(dt);
-  /* camera: behind and above the bike while flying, then follows the fall */
-  const hd=c.hitAt?c.fallHead:c.head;const look=cp.clone().add(new T.Vector3(Math.sin(hd)*8,0,Math.cos(hd)*8));
-  const off=c.hitAt?new T.Vector3(-10,16+(1-Math.min(1,(t-c.hitT)/4))*10,26):new T.Vector3(-Math.sin(hd)*22,14,-Math.cos(hd)*22);
-  const want=look.clone().add(off);cam.position.lerp(want,Math.min(1,dt*(t<.1?60:3)));shake=Math.max(0,shake-dt*2.5);if(shake>0)cam.position.x+=(Math.random()-.5)*shake*2;cam.lookAt(look);
+  /* chase camera behind the bike while flying; follows the fall after the hit */
+  let want,look;
+  if(!c.hitAt){const back=new T.Vector3(-Math.sin(hd),0,-Math.cos(hd));want=cp.clone().addScaledVector(back,20).add(new T.Vector3(0,7-c.pitch*6,0));look=cp.clone().addScaledVector(fwd,14);}
+  else{look=cp.clone();want=cp.clone().add(new T.Vector3(-10,16+(1-Math.min(1,(t-c.hitT)/4))*10,26));}
+  cam.position.lerp(want,Math.min(1,dt*(t<.1?60:4)));shake=Math.max(0,shake-dt*2.5);if(shake>0)cam.position.x+=(Math.random()-.5)*shake*2;cam.lookAt(look);
   camF.x=P.x;camF.z=P.z;}
 $('skip').addEventListener('click',e=>{e.stopPropagation();if(cut){$fade.style.opacity=1;setTimeout(endIntro,350);}});
 addEventListener('pointerdown',()=>{audioInit();});addEventListener('keydown',e=>{audioInit();if(titleOn)startGame();else if(cut&&(e.key==='Escape'||e.key==='Enter')){$fade.style.opacity=1;setTimeout(endIntro,350);}});
