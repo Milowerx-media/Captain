@@ -242,7 +242,7 @@ function streetPoint(minD=0,maxD=999){const P=hero.position;for(let i=0;i<80;i++
 
 /* ---------- Blender city kit: loaded from kit.json + kit.bin, falls back to simple shapes if missing ---------- */
 const KIT={};const kitMat=new T.MeshPhongMaterial({vertexColors:true,flatShading:true,shininess:0});
-async function loadKit(onProgress){try{const[meta,buf]=await Promise.all([fetch('kit.json').then(r=>{if(!r.ok)throw 0;return r.json();}),fetch('kit.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();})]);
+async function loadKit(onProgress){try{const K=await fetch('kit.json').then(r=>{if(!r.ok)throw 0;return r.json();}),meta=K.meta,buf=Uint8Array.from(atob(K.bin),c=>c.charCodeAt(0)).buffer;
   for(const m of meta){const P=new Int16Array(buf,m.p,m.nv*3),pos=new Float32Array(m.nv*3);for(let i=0;i<pos.length;i++)pos[i]=P[i]/256;
     const col=new Uint8Array(buf,m.c,m.nv*3),idx=m.i32?new Uint32Array(buf,m.i,m.ni):new Uint16Array(buf,m.i,m.ni);
     let g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('color',new T.BufferAttribute(new Uint8Array(col),3,true));g.setIndex(new T.BufferAttribute(idx.slice(),1));
