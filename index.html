@@ -1044,7 +1044,7 @@ function nav(p){const q=p.g.position,P=hero.position;if(world.open)return P;
   if(Math.hypot(ix-q.x,iz-q.z)>2.5)return p.wp={x:ix,z:iz};
   let best=null,bd=1e9;for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=ix+dx*PITCH,nz=iz+dz*PITCH;
     if(Math.hypot(nx,nz)>RAD-4)continue;const d=Math.hypot(nx-P.x,nz-P.z);if(d<bd){bd=d;best={x:nx,z:nz};}}
-  return p.wp=best;}
+  return p.wp=best||{x:P.x,z:P.z};}
 
 /* ---------- bystanders: city birds, some walking giant beetles on leashes ---------- */
 const PCOL=[[0x4a7fd0,0xbcd4f0],[0xf0d040,0xfff2b0],[0x8a8f9a,0xd0d2d8],[0xc83a2a,0xf0b0a0],[0x7a5a3a,0xe0c8a8]];
@@ -1243,7 +1243,7 @@ function setMood(m){const o=MOODS[m];S.background.setHex(o.bg);S.fog.color.setHe
 /* ---------- game state ---------- */
 /* the Captain's shots: glowing blue bolts you can see in the dark */
 function bolt(){const m=new T.Mesh(trG,trM),g=new T.Mesh(trGlowG,trGlowM),h=new T.Mesh(trHaloG,trHaloM);g.renderOrder=h.renderOrder=5;m.add(g,h);return m;}
-const VERSION='1.22';
+const VERSION='1.23';
 const bullets=[],ebullets=[],trM=new T.MeshBasicMaterial({color:0xd8f8ff,fog:false}),trG=new T.CylinderGeometry(.14,.14,1.8,8).rotateX(PI/2),trGlowG=new T.SphereGeometry(.5,12,8).scale(1,1,2.6),trGlowM=new T.MeshBasicMaterial({color:0x1e90ff,transparent:true,opacity:.7,blending:T.AdditiveBlending,depthWrite:false,fog:false}),trHaloG=new T.SphereGeometry(.95,12,8).scale(1,1,2.2),trHaloM=new T.MeshBasicMaterial({color:0x0a50ff,transparent:true,opacity:.28,blending:T.AdditiveBlending,depthWrite:false,fog:false}),ebM=M(0xff4030,0xc01800),ebG=sph(.26,6);
 const waterM=new T.MeshPhongMaterial({color:0x5ec8ff,emissive:0x1a6090,shininess:80});
 let hp=100,vy=0,face=PI,ph=0,amt=0,time=0,score=0,cool=0,aimT=0,flashT=0,inv=0,alive=true,ammo=40,roll=0,rollCD=0,rollDx=0,rollDz=0,atk=null,dive=false,diveDx=0,diveDz=0,
@@ -1626,7 +1626,7 @@ function updateFollower(dt){if(!follower||winT>=0)return;if(cheerT>0){follower.b
 function showBub(t){const b=$('bub');b.textContent=t;b.style.display='block';bubT=4.5;if(!dlg)speak(t,'Socrates');}
 
 /* ---------- voices: the browser's built-in speech, a different voice per character (stand-in until recorded lines arrive) ---------- */
-let voxOn=true;const VOX={Betto:[1.25,1.12],Ratini:[1.95,1.12],'Petra (radio)':[1.15,1.03],'Sgt. Slooby':[.75,.88],Narrator:[.9,.92],'Captain Cockatoo':[.9,.98],Petra:[1.15,1.03],Socrates:[.8,.9],Betto:[1.0,1.08],Doris:[1.3,1],'Newsie Pip':[1.35,1.15],'Sgt. Blackpaw':[.85,1],'Mr. Whiskers':[1.05,.92],'Old Nibbles':[1.2,.9],'Ruby the Robin':[1.25,1.05]};
+let voxOn=true;const VOX={Ratini:[1.95,1.12],'Petra (radio)':[1.15,1.03],'Sgt. Slooby':[.75,.88],Narrator:[.9,.92],'Captain Cockatoo':[.9,.98],Petra:[1.15,1.03],Socrates:[.8,.9],Betto:[1.0,1.08],Doris:[1.3,1],'Newsie Pip':[1.35,1.15],'Sgt. Blackpaw':[.85,1],'Mr. Whiskers':[1.05,.92],'Old Nibbles':[1.2,.9],'Ruby the Robin':[1.25,1.05]};
 /* voice lines: [file, speaker, exact text or regex]. Drop vo/<file>.mp3 into the game folder and it plays instead of the computer voice. */
 const VO=[
  ['petra_01','Petra',"Captain! Ratini's goons keep raiding my supply runs."],
@@ -1799,7 +1799,7 @@ function step(){
   let fpFire=false;
   if(fpMode&&!cut){const stickMode=coarse||padMode;const turn=stickMode?rx:lx,strafe=stickMode?lx:((keys.KeyE?1:0)-(keys.KeyQ?1:0)),fwd=ly;
     const tc=turn*Math.abs(turn),pc=rz*Math.abs(rz),ls=lookSpd/5;face-=tc*2.6*ls*dt;if(stickMode)fpPitch=Math.max(-.55,Math.min(.55,fpPitch-pc*1.6*ls*dt));else fpPitch*=Math.max(0,1-dt*2);
-    const sf=Math.sin(face),cf=Math.cos(face),wx=sf*fwd-cf*strafe,wz=cf*fwd+sf*strafe;lx=wx;ly=-wz;fpFire=rt||(stickMode&&Math.hypot(rx,rz)>.85&&false);rx=rz=0;if(stickMode)rt=rt;}
+    const sf=Math.sin(face),cf=Math.cos(face),wx=sf*fwd-cf*strafe,wz=cf*fwd+sf*strafe;lx=wx;ly=-wz;fpFire=rt||(stickMode&&Math.hypot(rx,rz)>.85&&false);rx=rz=0;}
   if(climb){climb.t+=dt;const k=Math.min(1,climb.t/1.4);P.x=climb.x;P.z=climb.z;P.y=k*climb.h;face=climb.face;hero.rotation.y=face;vy=0;if(Math.floor(climb.t*6)!==climb.lastStep){climb.lastStep=Math.floor(climb.t*6);play('clank');}
     if(k>=1){P.x=climb.tx;P.z=climb.tz;P.y=climb.h;climb=null;banner('Rooftops! Watch for snipers.',1400);}}
   const ctl=alive&&winT<0&&!busy&&!climb;
