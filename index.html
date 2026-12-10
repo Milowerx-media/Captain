@@ -1243,7 +1243,7 @@ function setMood(m){const o=MOODS[m];S.background.setHex(o.bg);S.fog.color.setHe
 /* ---------- game state ---------- */
 /* the Captain's shots: glowing blue bolts you can see in the dark */
 function bolt(){const m=new T.Mesh(trG,trM),g=new T.Mesh(trGlowG,trGlowM),h=new T.Mesh(trHaloG,trHaloM);g.renderOrder=h.renderOrder=5;m.add(g,h);return m;}
-const VERSION='1.23';
+const VERSION='1.24';
 const bullets=[],ebullets=[],trM=new T.MeshBasicMaterial({color:0xd8f8ff,fog:false}),trG=new T.CylinderGeometry(.14,.14,1.8,8).rotateX(PI/2),trGlowG=new T.SphereGeometry(.5,12,8).scale(1,1,2.6),trGlowM=new T.MeshBasicMaterial({color:0x1e90ff,transparent:true,opacity:.7,blending:T.AdditiveBlending,depthWrite:false,fog:false}),trHaloG=new T.SphereGeometry(.95,12,8).scale(1,1,2.2),trHaloM=new T.MeshBasicMaterial({color:0x0a50ff,transparent:true,opacity:.28,blending:T.AdditiveBlending,depthWrite:false,fog:false}),ebM=M(0xff4030,0xc01800),ebG=sph(.26,6);
 const waterM=new T.MeshPhongMaterial({color:0x5ec8ff,emissive:0x1a6090,shininess:80});
 let hp=100,vy=0,face=PI,ph=0,amt=0,time=0,score=0,cool=0,aimT=0,flashT=0,inv=0,alive=true,ammo=40,roll=0,rollCD=0,rollDx=0,rollDz=0,atk=null,dive=false,diveDx=0,diveDz=0,
@@ -2022,7 +2022,7 @@ function step(){
 
   shake=Math.max(0,shake-dt*2.5);const sh=shake*shake*2;
   const big=rats.find(p=>(p.boss||p.giant)&&p.dead<0&&Math.hypot(p.g.position.x-P.x,p.g.position.z-P.z)<70);bossZoom+=((big?(big.boss?2.1:1.6):1)-bossZoom)*Math.min(1,dt*1.5);
-  const Z=ZOOM[zoomPick()],asp=innerWidth/innerHeight,zoom=(asp<1?1.2:1)*(world.room?.85:1)*bossZoom;const tx=big?P.x*.65+big.g.position.x*.35:P.x,tz=big?P.z*.65+big.g.position.z*.35:P.z;camF.x+=(tx-camF.x)*Math.min(1,dt*6);camF.z+=(tz-camF.z)*Math.min(1,dt*6);
+  const Z=zoomPick()===0?['indoor',12,8]:ZOOM[zoomPick()],asp=innerWidth/innerHeight,zoom=(asp<1?1.2:1)*(world.room?.85:1)*bossZoom;const tx=big?P.x*.65+big.g.position.x*.35:P.x,tz=big?P.z*.65+big.g.position.z*.35:P.z;camF.x+=(tx-camF.x)*Math.min(1,dt*6);camF.z+=(tz-camF.z)*Math.min(1,dt*6);
   if(fpMode&&!cut&&winT<0){if(!vm){vm=makeViewModel();cam.add(vm);if(!cam.parent)S.add(cam);}
     vm.visible=true;const bob=Math.sin(time*9)*.03*Math.min(1,sp||0);vm.position.set(.3,-.3+bob-(cool>0?.012:0),-.62+(flashT>0?.05:0));vm.userData.tip.visible=flashT>0;
     const eye=new T.Vector3(P.x+Math.sin(face)*.6,P.y+3.9+Math.abs(Math.sin(time*9))*.06*Math.min(1,sp||0),P.z+Math.cos(face)*.6);cam.position.copy(eye);
